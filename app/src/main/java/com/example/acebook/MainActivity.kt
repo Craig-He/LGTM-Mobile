@@ -27,24 +27,21 @@ data object Login : NavKey
 @Serializable
 data object FeedPage : NavKey
 
+@Serializable
+data object CreatePostPage : NavKey
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             AceBookTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        App()
-                    }
-
+                App()
                 }
             }
         }
     }
-}
+
 
 @Composable
 fun App() {
@@ -63,7 +60,14 @@ fun App() {
                 })
             }
             entry<FeedPage> {
-                FeedPage(tokenViewModel)
+                FeedPage(tokenViewModel, goCreatePost= {
+                    backStack.add(CreatePostPage)
+                })
+            }
+            entry<CreatePostPage> {
+                CreatePostPage(tokenViewModel, onPostCreated = {
+                    backStack.add(FeedPage)
+                })
             }
         }
     )
