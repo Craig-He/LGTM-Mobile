@@ -60,6 +60,7 @@ class FeedPageViewModel(
                     errorMessage = "getting posts failed"
                     return@launch
                 }
+                Log.d("FeedPageViewModel", "Posts response: ${response.bodyString()}")
                 val postsResponse = json.decodeFromString<PostsResponse>(response.bodyString())
                 posts = postsResponse.posts
             } catch (e: Exception) {

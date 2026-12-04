@@ -4,12 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,7 +25,9 @@ import coil3.compose.AsyncImage
 fun FeedPage(tokenViewModel: TokenViewModel) {
     val viewModel: FeedPageViewModel = viewModel()
 
-    viewModel.getPosts(tokenViewModel.token)
+    LaunchedEffect(tokenViewModel.token) {
+        viewModel.getPosts(tokenViewModel.token)
+    }
 
     Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("feed page")
@@ -50,9 +56,10 @@ fun PostContainer(post: Post) {
 @Composable
 fun PostImage(imageURL: String?) {
     AsyncImage(
-        model = imageURL,
+        model = "https://acebook-staging.orbitix.dev/api$imageURL",
         contentDescription = null,
-        modifier = Modifier.size(80.dp)
+        modifier = Modifier.fillMaxWidth().heightIn(0.dp, 240.dp),
+        onError = { android.util.Log.e("PostImage", "Failed to load $imageURL", it.result.throwable) }
     )
 }
 
