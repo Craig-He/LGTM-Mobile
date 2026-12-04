@@ -9,6 +9,7 @@ import org.http4k.client.OkHttp
 import org.http4k.client.OkHttp.invoke
 import org.http4k.core.HttpHandler
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -18,6 +19,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.http4k.core.Method
 import org.http4k.core.Request
+
+import androidx.compose.runtime.mutableStateOf
+
 
 val json = Json { ignoreUnknownKeys = true }
 
@@ -31,10 +35,17 @@ class LoginViewModel(
     private val client: HttpHandler = OkHttp(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ): ViewModel() {
+
+    var email by mutableStateOf("")
+        private set
+
+    var password by mutableStateOf("")
+        private set
     var errorMessage by mutableStateOf<String?>(null)
         private set
     var isLoading by mutableStateOf(false)
         private set
+
     fun login(email: String, password: String, onSuccess: (String) -> Unit) {
         viewModelScope.launch {
             isLoading = true
@@ -43,7 +54,7 @@ class LoginViewModel(
                 val body = json.encodeToString(LoginRequest(email,password))
                 val response = withContext(ioDispatcher) {
                     client(
-                        Request(Method.POST, "http://10.0.2.2:3000/tokens")
+                        Request(Method.POST, "https://acebook-staging.orbitix.dev/api/tokens")
                             .header("Content-Type","application/json")
                             .body(body)
                     )
@@ -59,7 +70,20 @@ class LoginViewModel(
                 errorMessage = "Login failed. Check Logcat for details."
             } finally {
                 isLoading = false
+                resetPage()
             }
         }
+    }
+    fun changeEmail(newEmail: String) {
+        email = newEmail
+    }
+
+    fun changePassword(newPassword: String) {
+        password = newPassword
+    }
+    fun resetPage(){
+        password = ""
+        email = ""
+        println(errorMessage)
     }
 }
