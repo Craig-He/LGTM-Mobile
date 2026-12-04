@@ -11,7 +11,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.acebook.ui.theme.AceBookTheme
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+
+@Serializable
+data object Login : NavKey
+
+@Serializable
+data object FeedPage : NavKey
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,9 +31,32 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AceBookTheme {
-                LoginPage()
+                App()
             }
         }
     }
+}
+
+@Composable
+fun App() {
+    val backStack = rememberNavBackStack(Login)
+    val tokenViewModel: TokenViewModel = viewModel()
+
+    NavDisplay(
+        backStack = backStack,
+        // Called when the user presses the system back button or swipes back.
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            // One entry for each type of key.
+            entry<Login> {
+                LoginPage(tokenViewModel, onNextScreen = {
+                    backStack.add(FeedPage)
+                })
+            }
+            entry<FeedPage> {
+                FeedPage(tokenViewModel)
+            }
+        }
+    )
 }
 

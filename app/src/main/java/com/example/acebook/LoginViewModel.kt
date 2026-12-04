@@ -1,6 +1,9 @@
 package com.example.acebook
 
 import android.util.Log
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,19 +42,18 @@ class LoginViewModel(
     var email by mutableStateOf("")
         private set
 
-    var password by mutableStateOf("")
-        private set
+    val passwordState = TextFieldState()
     var errorMessage by mutableStateOf<String?>(null)
         private set
     var isLoading by mutableStateOf(false)
         private set
 
-    fun login(email: String, password: String, onSuccess: (String) -> Unit) {
+    fun login(email: String, passwordState: TextFieldState, onSuccess: (String) -> Unit) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
             try {
-                val body = json.encodeToString(LoginRequest(email,password))
+                val body = json.encodeToString(LoginRequest(email,passwordState.text.toString()))
                 val response = withContext(ioDispatcher) {
                     client(
                         Request(Method.POST, "https://acebook-staging.orbitix.dev/api/tokens")
@@ -78,11 +80,9 @@ class LoginViewModel(
         email = newEmail
     }
 
-    fun changePassword(newPassword: String) {
-        password = newPassword
-    }
+
     fun resetPage(){
-        password = ""
+        passwordState.clearText()
         email = ""
         println(errorMessage)
     }
