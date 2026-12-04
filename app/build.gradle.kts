@@ -55,13 +55,16 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
     implementation(libs.http4k.core)
-    implementation(libs.http4k.client.okhttp)
+    implementation(libs.http4k.client.okhttp) {
+        exclude(group = "com.squareup.okhttp3", module = "okhttp-jvm")
+    }
+    implementation("com.squareup.okhttp3:okhttp:5.5.0")
     implementation(libs.kotlinx.serialization.json)
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }
