@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Create
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,9 +90,33 @@ fun PostContainer(post: Post) {
                 Text(text = post.author.username)
 
             }
+
             Spacer(Modifier.height(8.dp))
+
             Text(text = post.content)
             post.imageUrl?.let { PostImage(it) }
+
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Rounded.ThumbUp,
+                    contentDescription = "upvote",
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(text = "${post.score}")
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    Icons.Rounded.ThumbDown,
+                    contentDescription = "downvote",
+                    modifier = Modifier.size(16.dp)
+                )
+
+            }
+
         }
     }
 }
