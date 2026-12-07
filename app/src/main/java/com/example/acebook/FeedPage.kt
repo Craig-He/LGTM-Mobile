@@ -21,8 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 
+import androidx.compose.foundation.layout.Row
+
 @Composable
-fun FeedPage(tokenViewModel: TokenViewModel, goCreatePost: () -> Unit) {
+fun FeedPage(
+    tokenViewModel: TokenViewModel,
+    goCreatePost: () -> Unit,
+    goProfilePage: () -> Unit = {}
+) {
     val viewModel: FeedPageViewModel = viewModel()
 
     LaunchedEffect(tokenViewModel.token) {
@@ -38,13 +44,18 @@ fun FeedPage(tokenViewModel: TokenViewModel, goCreatePost: () -> Unit) {
             Text("feed page")
             PostList(viewModel.posts)
         }
-        Button(
-            onClick = goCreatePost,
+        Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(16.dp)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Create Post")
+            Button(onClick = goProfilePage) {
+                Text(tokenViewModel.username.ifEmpty { "Profile" })
+            }
+            Button(onClick = goCreatePost) {
+                Text("Create Post")
+            }
         }
     }
 }
