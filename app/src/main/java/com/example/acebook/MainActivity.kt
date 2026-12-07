@@ -39,9 +39,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AceBookTheme {
-                App()
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        App()
+                    }
                 }
             }
+        }
         }
     }
 
@@ -75,7 +79,9 @@ fun App() {
                 })
             }
             entry<ProfilePage> {
-                // ProfilePage(tokenViewModel)
+                ProfilePage(tokenViewModel, goFeedPage = {
+                    backStack.add(FeedPage)
+                })
             }
         }
     )

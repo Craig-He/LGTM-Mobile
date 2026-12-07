@@ -2,7 +2,6 @@ package com.example.acebook
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,34 +34,34 @@ fun FeedPage(
         viewModel.getPosts(tokenViewModel.token)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text("feed page")
-            PostList(viewModel.posts)
-        }
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(onClick = goProfilePage) {
-                Text(tokenViewModel.username.ifEmpty { "Profile" })
-            }
-            Button(onClick = goCreatePost) {
-                Text("Create Post")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = goProfilePage) {
+                    Text(tokenViewModel.username.ifEmpty { "Profile" })
+                }
+                Button(onClick = goCreatePost) {
+                    Text("Create Post")
+                }
             }
         }
+
+        PostList(posts = viewModel.posts, modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-fun PostList(posts: List<Post>) {
-    LazyColumn {
+fun PostList(posts: List<Post>, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
         items(posts) { post ->
             PostContainer(post)
         }
