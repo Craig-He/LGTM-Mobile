@@ -185,7 +185,7 @@ fun PostContainer(
                 Spacer(Modifier.width(8.dp))
                 var showComments by remember { mutableStateOf(false) }
                 if (showComments) {
-                    CommentSheet(post.comments, onDismiss= { showComments = false })
+                    CommentSheet(post.id, post.comments, tokenViewModel ,onDismiss= { showComments = false })
                 }
                 Button(
                     onClick = { showComments = true },

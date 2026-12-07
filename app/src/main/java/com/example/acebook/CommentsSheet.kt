@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CommentSheet(comments: List<Comment>, onDismiss: () -> Unit) {
+fun CommentSheet(postId:String, comments: List<Comment>, tokenViewModel: TokenViewModel, onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
 
@@ -50,15 +50,7 @@ fun CommentSheet(comments: List<Comment>, onDismiss: () -> Unit) {
                     Text(text = comment.author.username, modifier = Modifier.padding(vertical = 8.dp))
                 }
             }
-            Button(
-                onClick = {
-                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                        if (!sheetState.isVisible) onDismiss()
-                    }
-                },
-            ) {
-                Text("Close")
-            }
+            CreateCommentArea(postId, tokenViewModel)
         } else {
         ModalBottomSheet(
             onDismissRequest = onDismiss,
@@ -69,6 +61,7 @@ fun CommentSheet(comments: List<Comment>, onDismiss: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Column(Modifier.fillMaxHeight().width(500.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top) {
                 Text("There are no comments on this post")
+                CreateCommentArea(postId, tokenViewModel)
             }
         }
         }

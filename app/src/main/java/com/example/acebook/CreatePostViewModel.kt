@@ -77,6 +77,7 @@ class CreatePostViewModel(
             }
         }
     }
+
     fun updateContent(newContent: String) {
         postContent = newContent
     }
