@@ -7,4 +7,5 @@ import androidx.lifecycle.ViewModel
 
 class TokenViewModel: ViewModel() {
     var token by mutableStateOf("")
+    var username by mutableStateOf("")
 }

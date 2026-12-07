@@ -24,6 +24,7 @@ import org.http4k.core.Method
 import org.http4k.core.Request
 
 import androidx.compose.runtime.mutableStateOf
+import kotlin.math.log
 
 
 val json = Json { ignoreUnknownKeys = true }
@@ -32,7 +33,7 @@ val json = Json { ignoreUnknownKeys = true }
 data class LoginRequest(val email: String, val password: String)
 
 @Serializable
-data class LoginResponse(val token: String)
+data class LoginResponse(val token: String, val username: String)
 
 class LoginViewModel(
     private val client: HttpHandler = OkHttp(),
@@ -48,7 +49,7 @@ class LoginViewModel(
     var isLoading by mutableStateOf(false)
         private set
 
-    fun login(email: String, passwordState: TextFieldState, onSuccess: (String) -> Unit) {
+    fun login(email: String, passwordState: TextFieldState, onSuccess: (String, String) -> Unit) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
@@ -66,7 +67,7 @@ class LoginViewModel(
                     return@launch
                 }
                 val loginResponse = json.decodeFromString<LoginResponse>(response.bodyString())
-                onSuccess(loginResponse.token)
+                onSuccess(loginResponse.token, loginResponse.username)
             } catch (e: Exception) {
                 Log.e("LoginViewModel", "Login request failed", e)
                 errorMessage = "Login failed. Check Logcat for details."

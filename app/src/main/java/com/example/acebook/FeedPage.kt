@@ -1,7 +1,6 @@
 package com.example.acebook
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,23 +34,36 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 
+import androidx.compose.foundation.layout.Row
+
 @Composable
-fun FeedPage(tokenViewModel: TokenViewModel, goCreatePost: () -> Unit) {
+fun FeedPage(
+    tokenViewModel: TokenViewModel,
+    goCreatePost: () -> Unit,
+    goProfilePage: () -> Unit = {}
+) {
     val viewModel: FeedPageViewModel = viewModel()
 
     LaunchedEffect(tokenViewModel.token) {
         viewModel.getPosts(tokenViewModel.token)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("feed page", color = MaterialTheme.colorScheme.onSurface)
-            PostList(viewModel.posts)
+            Text("feed page")
+            Button(onClick = goProfilePage) {
+                Text(tokenViewModel.username.ifEmpty { "Profile" })
+            }
         }
+        PostList(posts = viewModel.posts, modifier = Modifier.weight(1f))
         ExtendedFloatingActionButton(
             onClick = goCreatePost,
             modifier = Modifier
@@ -64,8 +76,8 @@ fun FeedPage(tokenViewModel: TokenViewModel, goCreatePost: () -> Unit) {
 }
 
 @Composable
-fun PostList(posts: List<Post>) {
-    LazyColumn {
+fun PostList(posts: List<Post>, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
         items(posts) { post ->
             PostContainer(post)
         }

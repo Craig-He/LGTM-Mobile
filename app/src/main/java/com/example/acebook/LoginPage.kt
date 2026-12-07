@@ -20,8 +20,9 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: ()-> Unit) {
     val viewModel: LoginViewModel = viewModel()
 
 
-    fun setToken(token: String) {
+    fun setToken(token: String, username: String) {
         tokenViewModel.token = token
+        tokenViewModel.username = username
         onNextScreen()
     }
 

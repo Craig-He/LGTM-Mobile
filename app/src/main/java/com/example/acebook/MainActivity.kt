@@ -29,6 +29,9 @@ data object FeedPage : NavKey
 @Serializable
 data object CreatePostPage : NavKey
 
+@Serializable
+data object ProfilePage : NavKey
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +48,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
         }
     }
 }
@@ -67,12 +71,19 @@ fun App() {
                 })
             }
             entry<FeedPage> {
-                FeedPage(tokenViewModel, goCreatePost = {
-                    backStack.add(CreatePostPage)
-                })
+                FeedPage(
+                    tokenViewModel = tokenViewModel,
+                    goCreatePost = { backStack.add(CreatePostPage) },
+                    goProfilePage = { backStack.add(ProfilePage) }
+                )
             }
             entry<CreatePostPage> {
                 CreatePostPage(tokenViewModel, onPostCreated = {
+                    backStack.add(FeedPage)
+                })
+            }
+            entry<ProfilePage> {
+                ProfilePage(tokenViewModel, goFeedPage = {
                     backStack.add(FeedPage)
                 })
             }

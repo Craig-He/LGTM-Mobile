@@ -30,8 +30,8 @@ import org.http4k.routing.body
 @Serializable
 data class CreatePost(val content: String)
 
-@Serializable
-data class CreatePostResponse(val token: String)
+
+
 
 
 class CreatePostViewModel(
@@ -49,7 +49,7 @@ class CreatePostViewModel(
     var isLoading by mutableStateOf(false)
         private set
 
-    fun createPost(postContent: String, token: String, onSuccess: (String) -> Unit) {
+    fun createPost(postContent: String, token: String, onSuccess: () -> Unit) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
@@ -64,14 +64,13 @@ class CreatePostViewModel(
                     )
                 }
                 if (!response.status.successful) {
-                    errorMessage = "Login failed. Check your email and password"
+                    errorMessage = "Create post failed. Status: ${response.status}"
                     return@launch
                 }
-                val createPostResponse = json.decodeFromString<CreatePostResponse>(response.bodyString())
-                onSuccess(createPostResponse.token)
+                onSuccess()
             } catch (e: Exception) {
                 Log.e("CreatePostViewModel", "failed to create post", e)
-                errorMessage = "Create post failed Check Logcat for details."
+                errorMessage = "Create post failed. Check Logcat for details."
             } finally {
                 isLoading = false
                 updateContent("")
