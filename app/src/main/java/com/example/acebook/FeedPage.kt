@@ -1,6 +1,5 @@
 package com.example.acebook
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,13 +9,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Create
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
@@ -35,17 +40,17 @@ fun FeedPage(tokenViewModel: TokenViewModel, goCreatePost: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("feed page")
+            Text("feed page", color = MaterialTheme.colorScheme.onSurface)
             PostList(viewModel.posts)
         }
-        Button(
+        ExtendedFloatingActionButton(
             onClick = goCreatePost,
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(16.dp)
-        ) {
-            Text("Create Post")
-        }
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            icon = { Icon(painter = rememberVectorPainter(Icons.Rounded.Create), "New Post") },
+            text = { Text("New Post") }
+        )
     }
 }
 
@@ -60,12 +65,18 @@ fun PostList(posts: List<Post>) {
 
 @Composable
 fun PostContainer(post: Post) {
-    Column(modifier = Modifier
-        .padding(8.dp)
-        .background(color = Color.DarkGray)) {
-        Text(post.content)
-        Text(post.author.username)
-        post.imageUrl?.let { PostImage(it) }
+    Surface(
+        modifier = Modifier
+            .padding(8.dp)
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            Text(text = post.content)
+            Text(text = post.author.username)
+            post.imageUrl?.let { PostImage(it) }
+        }
     }
 }
 
@@ -77,7 +88,13 @@ fun PostImage(imageURL: String?) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(0.dp, 240.dp),
-        onError = { android.util.Log.e("PostImage", "Failed to load $imageURL", it.result.throwable) }
+        onError = {
+            android.util.Log.e(
+                "PostImage",
+                "Failed to load $imageURL",
+                it.result.throwable
+            )
+        }
     )
 }
 
