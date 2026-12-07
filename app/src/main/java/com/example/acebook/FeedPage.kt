@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,7 +64,11 @@ fun FeedPage(
                     Text(tokenViewModel.username.ifEmpty { "Profile" })
                 }
             }
-            PostList(posts = viewModel.posts, modifier = Modifier.weight(1f))
+            PostList(
+                posts = viewModel.posts,
+                tokenViewModel,
+                modifier = Modifier.weight(1f)
+            ) { id, v -> viewModel.voteOnPost(id, v, tokenViewModel.token, tokenViewModel.userId) }
 
         }
 
@@ -77,16 +84,29 @@ fun FeedPage(
 }
 
 @Composable
-fun PostList(posts: List<Post>, modifier: Modifier = Modifier) {
+fun PostList(
+    posts: List<Post>,
+    tokenViewModel: TokenViewModel,
+    modifier: Modifier = Modifier,
+    onVote: (postId: String, vote: Int) -> Unit,
+) {
     LazyColumn(modifier = modifier) {
         items(posts) { post ->
-            PostContainer(post)
+            PostContainer(post, tokenViewModel, onVote)
         }
     }
 }
 
+fun hasUserVoted(userId: String, voteList: List<String>): Boolean {
+    return voteList.contains(userId)
+}
+
 @Composable
-fun PostContainer(post: Post) {
+fun PostContainer(
+    post: Post,
+    tokenViewModel: TokenViewModel,
+    onVote: (postId: String, vote: Int) -> Unit,
+) {
     Surface(
         modifier = Modifier
             .padding(8.dp)
@@ -114,19 +134,47 @@ fun PostContainer(post: Post) {
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Rounded.ThumbUp,
-                    contentDescription = "upvote",
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = {
+                        onVote(post.id, 1)
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = if (hasUserVoted(
+                                tokenViewModel.userId,
+                                post.upvotes
+                            )
+                        ) Color(red = 255, green = 69, blue = 0) else Color.LightGray
+                    ),
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ThumbUp,
+                        contentDescription = "Upvote",
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
                 Text(text = "${post.score}")
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    Icons.Rounded.ThumbDown,
-                    contentDescription = "downvote",
-                    modifier = Modifier.size(16.dp)
-                )
+                Spacer(Modifier.width(10.dp))
+                IconButton(
+                    onClick = {
+                        onVote(post.id, -1)
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = if (hasUserVoted(
+                                tokenViewModel.userId,
+                                post.downvotes
+                            )
+                        ) Color(red = 113, green = 147, blue = 255) else Color.LightGray
+                    ),
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ThumbDown,
+                        contentDescription = "Downvote",
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
 
             }
 

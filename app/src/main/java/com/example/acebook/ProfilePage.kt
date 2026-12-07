@@ -49,7 +49,14 @@ fun ProfilePage(
                 Text(it)
             }
 
-            PostList(viewModel.posts)
+            PostList(viewModel.posts, tokenViewModel) { id, v ->
+                viewModel.voteOnPost(
+                    id,
+                    v,
+                    tokenViewModel.token,
+                    tokenViewModel.userId
+                )
+            }
         }
     }
 }

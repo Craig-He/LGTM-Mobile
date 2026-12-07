@@ -40,7 +40,8 @@ data class ProfilePageResponse(
 
 class ProfilePageViewModel (
     private val client: HttpHandler = OkHttp(),
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val postRepository: PostRepository = PostRepository(client, ioDispatcher)
 ): ViewModel() {
     var errorMessage by mutableStateOf<String?>(null)
         private set
@@ -56,6 +57,7 @@ class ProfilePageViewModel (
     var displayName by mutableStateOf<String?>(null)
     var bio by mutableStateOf<String?>(null)
     var posts by mutableStateOf<List<Post>>(listOf())
+        private set
 
     fun getUserInfo(token: String, username: String) {
         viewModelScope.launch {
@@ -88,6 +90,19 @@ class ProfilePageViewModel (
                 errorMessage = "Profile page loading failed. Check Logcat for details."
             } finally {
                 isLoading = false
+            }
+        }
+    }
+
+    fun voteOnPost(postId: String, vote: Int, token: String, userId: String) {
+        viewModelScope.launch {
+            errorMessage = null
+            try {
+                val result = postRepository.voteOnPost(postId, vote, token)
+                posts = posts.withVote(postId, userId, result)
+            } catch (e: Exception) {
+                Log.e("ProfilePageModel", "Post voting failed", e)
+                errorMessage = "Post voting failed. Check Logcat for details."
             }
         }
     }
