@@ -3,6 +3,7 @@ package com.example.acebook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +30,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +50,7 @@ fun FeedPage(
     goProfilePage: () -> Unit = {}
 ) {
     val viewModel: FeedPageViewModel = viewModel()
+
 
     LaunchedEffect(tokenViewModel.token) {
         viewModel.getPosts(tokenViewModel.token)
@@ -81,7 +86,9 @@ fun FeedPage(
             text = { Text("New Post") }
         )
     }
-}
+
+    }
+
 
 @Composable
 fun PostList(
@@ -155,6 +162,13 @@ fun PostContainer(
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(text = "${post.score}")
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    Icons.Rounded.ThumbDown,
+                    contentDescription = "downvote",
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(16.dp))
                 Spacer(Modifier.width(10.dp))
                 IconButton(
                     onClick = {
@@ -176,6 +190,18 @@ fun PostContainer(
                     )
                 }
 
+                var showComments by remember { mutableStateOf(false) }
+                if (showComments) {
+                    CommentSheet(post.comments, onDismiss= { showComments = false })
+                }
+                Button(
+                    onClick = { showComments = true
+                    println(showComments)},
+                    modifier = Modifier.height(32.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                ) {
+                    Text(text = "Comments", style = MaterialTheme.typography.labelSmall)
+                }
             }
 
         }
@@ -228,4 +254,5 @@ fun PostAuthorImage(imageSource: String) {
         }
     )
 }
+
 

@@ -7,6 +7,37 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import org.http4k.client.OkHttp
+import org.http4k.core.HttpHandler
+import org.http4k.core.Method
+import org.http4k.core.Request
+
+@Serializable
+data class Author(val username: String, val avatar: String)
+
+@Serializable
+data class Comment(
+    val content: String,
+    val author: Author,
+)
+
+@Serializable
+data class Post(
+    @SerialName("_Id") val id: String? = null,
+    val content: String,
+    val author: Author,
+    val imageUrl: String?,
+    val upvotes: List<String>,
+    val downvotes: List<String>,
+    val score: Int,
+    val comments: List<Comment>
+)
+
+@Serializable
+data class PostsResponse(val posts: List<Post>, val token: String)
 
 class FeedPageViewModel(
     private val postRepository: PostRepository = PostRepository()
