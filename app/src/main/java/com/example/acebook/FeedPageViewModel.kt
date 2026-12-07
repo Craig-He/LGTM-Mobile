@@ -1,42 +1,41 @@
 package com.example.acebook
 
 import android.util.Log
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import org.http4k.client.OkHttp
-import org.http4k.client.OkHttp.invoke
-import org.http4k.core.HttpHandler
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import org.http4k.client.OkHttp
+import org.http4k.core.HttpHandler
 import org.http4k.core.Method
 import org.http4k.core.Request
-
-import androidx.compose.runtime.mutableStateOf
 
 @Serializable
 data class Author(val username: String, val avatar: String)
 
 @Serializable
-data class Post(val content: String, val author: Author, val imageUrl: String?)
+data class Post(
+    val content: String,
+    val author: Author,
+    val imageUrl: String?,
+    val upvotes: List<String>,
+    val downvotes: List<String>,
+    val score: Int
+)
+
 @Serializable
-data class PostsResponse(val posts: List<Post>, val token:String)
+data class PostsResponse(val posts: List<Post>, val token: String)
 
 class FeedPageViewModel(
     private val client: HttpHandler = OkHttp(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
-): ViewModel() {
+) : ViewModel() {
 
     var errorMessage by mutableStateOf<String?>(null)
         private set
