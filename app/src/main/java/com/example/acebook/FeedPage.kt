@@ -1,6 +1,7 @@
 package com.example.acebook
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Create
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,8 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 
-import androidx.compose.foundation.layout.Row
-
 @Composable
 fun FeedPage(
     tokenViewModel: TokenViewModel,
@@ -47,23 +47,24 @@ fun FeedPage(
     LaunchedEffect(tokenViewModel.token) {
         viewModel.getPosts(tokenViewModel.token)
     }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("feed page")
-            Button(onClick = goProfilePage) {
-                Text(tokenViewModel.username.ifEmpty { "Profile" })
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("feed page")
+                Button(onClick = goProfilePage) {
+                    Text(tokenViewModel.username.ifEmpty { "Profile" })
+                }
             }
+            PostList(posts = viewModel.posts, modifier = Modifier.weight(1f))
+
         }
-        PostList(posts = viewModel.posts, modifier = Modifier.weight(1f))
+
         ExtendedFloatingActionButton(
             onClick = goCreatePost,
             modifier = Modifier
