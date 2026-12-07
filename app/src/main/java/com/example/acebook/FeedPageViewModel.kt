@@ -6,8 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -42,8 +40,7 @@ data class Post(
 data class PostsResponse(val posts: List<Post>, val token: String)
 
 class FeedPageViewModel(
-    private val client: HttpHandler = OkHttp(),
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val postRepository: PostRepository = PostRepository()
 ) : ViewModel() {
 
     var errorMessage by mutableStateOf<String?>(null)
@@ -52,30 +49,32 @@ class FeedPageViewModel(
         private set
 
     var posts by mutableStateOf<List<Post>>(listOf())
+        private set
 
     fun getPosts(token: String) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
             try {
-                val response = withContext(ioDispatcher) {
-                    client(
-                        Request(Method.GET, "https://acebook-staging.orbitix.dev/api/posts")
-                            .header("Authorization", "Bearer $token")
-                    )
-                }
-                if (!response.status.successful) {
-                    errorMessage = "getting posts failed"
-                    return@launch
-                }
-                Log.d("FeedPageViewModel", "Posts response: ${response.bodyString()}")
-                val postsResponse = json.decodeFromString<PostsResponse>(response.bodyString())
-                posts = postsResponse.posts
+                posts = postRepository.getPosts(token)
             } catch (e: Exception) {
                 Log.e("FeedPageViewModel", "Post loading failed", e)
                 errorMessage = "Post loading failed. Check Logcat for details."
             } finally {
                 isLoading = false
+            }
+        }
+    }
+
+    fun voteOnPost(postId: String, vote: Int, token: String, userId: String) {
+        viewModelScope.launch {
+            errorMessage = null
+            try {
+                val result = postRepository.voteOnPost(postId, vote, token)
+                posts = posts.withVote(postId, userId, result)
+            } catch (e: Exception) {
+                Log.e("FeedPageViewModel", "Post voting failed", e)
+                errorMessage = "Post voting failed. Check Logcat for details."
             }
         }
     }

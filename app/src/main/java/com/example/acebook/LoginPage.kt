@@ -3,42 +3,51 @@ package com.example.acebook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Button
 import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: ()-> Unit) {
+fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
     val viewModel: LoginViewModel = viewModel()
 
 
-    fun setToken(token: String, username: String) {
+    fun setToken(token: String, username: String, userId: String) {
         tokenViewModel.token = token
         tokenViewModel.username = username
+        tokenViewModel.userId = userId
         onNextScreen()
     }
 
-    Column(modifier = Modifier.fillMaxSize(),horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         TextField(
-            label={Text("Email")},
-            value= viewModel.email,
-            onValueChange = {viewModel.changeEmail(it)}
+            label = { Text("Email") },
+            value = viewModel.email,
+            onValueChange = { viewModel.changeEmail(it) }
         )
         SecureTextField(
-            state=viewModel.passwordState,
-            label={Text("Password")},
+            state = viewModel.passwordState,
+            label = { Text("Password") },
             textObfuscationMode = TextObfuscationMode.Hidden
         )
 
-        Button(onClick = { viewModel.login(email = viewModel.email, passwordState = viewModel.passwordState, onSuccess= ::setToken ) }) {
+        Button(onClick = {
+            viewModel.login(
+                email = viewModel.email,
+                passwordState = viewModel.passwordState,
+                onSuccess = ::setToken
+            )
+        }) {
             Text("Login")
         }
         viewModel.errorMessage?.let {
