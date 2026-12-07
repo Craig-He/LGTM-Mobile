@@ -143,7 +143,7 @@ fun PostContainer(
             ) {
                 IconButton(
                     onClick = {
-                        onVote(post.id, 1)
+                        onVote( post.id, 1)
                     },
                     colors = IconButtonDefaults.iconButtonColors(
                         contentColor = if (hasUserVoted(
@@ -163,13 +163,6 @@ fun PostContainer(
                 Spacer(Modifier.width(10.dp))
                 Text(text = "${post.score}")
                 Spacer(Modifier.width(8.dp))
-                Icon(
-                    Icons.Rounded.ThumbDown,
-                    contentDescription = "downvote",
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(16.dp))
-                Spacer(Modifier.width(10.dp))
                 IconButton(
                     onClick = {
                         onVote(post.id, -1)
@@ -189,14 +182,13 @@ fun PostContainer(
                         modifier = Modifier.size(16.dp)
                     )
                 }
-
+                Spacer(Modifier.width(8.dp))
                 var showComments by remember { mutableStateOf(false) }
                 if (showComments) {
                     CommentSheet(post.comments, onDismiss= { showComments = false })
                 }
                 Button(
-                    onClick = { showComments = true
-                    println(showComments)},
+                    onClick = { showComments = true },
                     modifier = Modifier.height(32.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                 ) {

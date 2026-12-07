@@ -4,6 +4,7 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.http4k.client.OkHttp
 import org.http4k.core.HttpHandler
@@ -21,7 +22,8 @@ data class Post(
     val imageUrl: String?,
     val upvotes: List<String>,
     val downvotes: List<String>,
-    val score: Int
+    val score: Int,
+    val comments: List<Comment>
 )
 
 @Serializable
