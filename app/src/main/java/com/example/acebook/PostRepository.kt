@@ -1,0 +1,82 @@
+package com.example.acebook
+
+import android.util.Log
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import org.http4k.client.OkHttp
+import org.http4k.core.HttpHandler
+import org.http4k.core.Method
+import org.http4k.core.Request
+
+@Serializable
+data class Author(val username: String, val avatar: String)
+
+@Serializable
+data class Post(
+    val id: String,
+    val content: String,
+    val author: Author,
+    val imageUrl: String?,
+    val upvotes: List<String>,
+    val downvotes: List<String>,
+    val score: Int
+)
+
+@Serializable
+data class PostsResponse(val posts: List<Post>, val token: String)
+
+@Serializable
+data class PostVoteRequest(val value: Int)
+
+@Serializable
+data class PostVoteResponse(val score: Int, val userVote: Int, val token: String)
+
+class PostRepository(
+    private val client: HttpHandler = OkHttp(),
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val baseUrl: String = "https://acebook-staging.orbitix.dev/api"
+) {
+    suspend fun getPosts(token: String): List<Post> {
+        val response = withContext(ioDispatcher) {
+            client(
+                Request(Method.GET, "$baseUrl/posts")
+                    .header("Authorization", "Bearer $token")
+            )
+        }
+        check(response.status.successful) { "Getting posts failed: ${response.status}" }
+        Log.d("PostRepository", "Posts response: ${response.bodyString()}")
+        return json.decodeFromString<PostsResponse>(response.bodyString()).posts
+    }
+
+    suspend fun voteOnPost(postId: String, vote: Int, token: String): PostVoteResponse {
+        val body = json.encodeToString(PostVoteRequest(vote))
+        val response = withContext(ioDispatcher) {
+            client(
+                Request(Method.POST, "$baseUrl/posts/$postId/vote")
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer $token")
+                    .body(body)
+            )
+        }
+        check(response.status.successful) {
+            "Voting failed: ${response.status} ${response.bodyString()}"
+        }
+        Log.d("PostRepository", "Post vote response: ${response.bodyString()}")
+        return json.decodeFromString<PostVoteResponse>(response.bodyString())
+    }
+}
+
+/** returns a copy of posts with the vote result applied to the matching post. */
+fun List<Post>.withVote(postId: String, userId: String, result: PostVoteResponse): List<Post> =
+    map { post ->
+        if (post.id != postId) return@map post
+        val up = post.upvotes - userId
+        val down = post.downvotes - userId
+        post.copy(
+            score = result.score,
+            upvotes = if (result.userVote == 1) up + userId else up,
+            downvotes = if (result.userVote == -1) down + userId else down,
+        )
+    }
