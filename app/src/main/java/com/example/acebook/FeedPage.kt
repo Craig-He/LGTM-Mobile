@@ -71,9 +71,11 @@ fun FeedPage(
             }
             PostList(
                 posts = viewModel.posts,
-                tokenViewModel,
-                modifier = Modifier.weight(1f)
-            ) { id, v -> viewModel.voteOnPost(id, v, tokenViewModel.token, tokenViewModel.userId) }
+                tokenViewModel = tokenViewModel,
+                modifier = Modifier.weight(1f),
+                onVote = { id, v -> viewModel.voteOnPost(id, v, tokenViewModel.token, tokenViewModel.userId) },
+                onCommentAdded = { postId, comment -> viewModel.addComment(postId, comment) }
+            )
 
         }
 
@@ -96,13 +98,15 @@ fun PostList(
     tokenViewModel: TokenViewModel,
     modifier: Modifier = Modifier,
     onVote: (postId: String, vote: Int) -> Unit,
+    onCommentAdded: (postId: String, comment: Comment) -> Unit,
 ) {
     LazyColumn(modifier = modifier) {
         items(posts) { post ->
-            PostContainer(post, tokenViewModel, onVote)
+            PostContainer(post, tokenViewModel, onVote, onCommentAdded)
         }
     }
 }
+
 
 fun hasUserVoted(userId: String, voteList: List<String>): Boolean {
     return voteList.contains(userId)
@@ -113,6 +117,7 @@ fun PostContainer(
     post: Post,
     tokenViewModel: TokenViewModel,
     onVote: (postId: String, vote: Int) -> Unit,
+    onCommentAdded: (postId: String, comment: Comment) -> Unit,
 ) {
     Surface(
         modifier = Modifier
@@ -190,7 +195,13 @@ fun PostContainer(
                 Spacer(Modifier.width(8.dp))
                 var showComments by remember { mutableStateOf(false) }
                 if (showComments) {
-                    CommentSheet(post.comments, onDismiss = { showComments = false })
+                    CommentSheet(
+                        postId = post.id,
+                        comments = post.comments,
+                        tokenViewModel = tokenViewModel,
+                        onCommentAdded = { comment -> onCommentAdded(post.id, comment) },
+                        onDismiss = { showComments = false }
+                    )
                 }
                 Button(
                     onClick = { showComments = true },

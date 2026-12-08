@@ -106,4 +106,10 @@ class ProfilePageViewModel (
             }
         }
     }
+
+    fun addComment(postId: String, comment: Comment) {
+        posts = posts.map { post ->
+            if (post.id == postId) post.copy(comments = post.comments + comment) else post
+        }
+    }
 }
