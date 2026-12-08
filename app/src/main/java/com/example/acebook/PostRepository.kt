@@ -10,6 +10,7 @@ import org.http4k.client.OkHttp
 import org.http4k.core.HttpHandler
 import org.http4k.core.Method
 import org.http4k.core.Request
+import java.sql.Time
 
 @Serializable
 data class Author(val username: String, val avatar: String)
@@ -23,7 +24,21 @@ data class Post(
     val upvotes: List<String>,
     val downvotes: List<String>,
     val score: Int,
-    val comments: List<Comment>
+    val comments: List<Comment>,
+    val poll: Poll?
+)
+
+@Serializable
+data class PollOption (
+    val text: String,
+    val voteCount: Int = 0
+)
+
+@Serializable
+data class Poll(
+    val options: List<PollOption>,
+    val expires: String,
+    val userVote: String
 )
 
 @Serializable
@@ -34,6 +49,16 @@ data class PostVoteRequest(val value: Int)
 
 @Serializable
 data class PostVoteResponse(val score: Int, val userVote: Int, val token: String)
+
+
+@Serializable
+data class PollVotePost(val poll: Poll)
+
+@Serializable
+data class PollVoteResponse(val post: PollVotePost)
+
+@Serializable
+data class PollVoteRequest(val optionId: String)
 
 class PostRepository(
     private val client: HttpHandler = OkHttp(),
@@ -68,6 +93,8 @@ class PostRepository(
         Log.d("PostRepository", "Post vote response: ${response.bodyString()}")
         return json.decodeFromString<PostVoteResponse>(response.bodyString())
     }
+
+    suspend fun  voteOnPoll(postId: String,)
 }
 
 /** returns a copy of posts with the vote result applied to the matching post. */
