@@ -49,14 +49,19 @@ fun ProfilePage(
                 Text(it)
             }
 
-            PostList(viewModel.posts, tokenViewModel) { id, v ->
-                viewModel.voteOnPost(
-                    id,
-                    v,
-                    tokenViewModel.token,
-                    tokenViewModel.userId
-                )
-            }
+            PostList(
+                posts = viewModel.posts,
+                tokenViewModel = tokenViewModel,
+                onVote = { id, v ->
+                    viewModel.voteOnPost(
+                        id,
+                        v,
+                        tokenViewModel.token,
+                        tokenViewModel.userId
+                    )
+                },
+                onCommentAdded = { id, c -> viewModel.addComment(id, c) }
+            )
         }
     }
 }

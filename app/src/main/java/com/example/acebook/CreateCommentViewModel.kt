@@ -29,10 +29,13 @@ import org.http4k.routing.body
 @Serializable
 data class CreateComment(val content: String)
 
+@Serializable
+data class CreateCommentResponse(val comment: Comment, val token: String? = null)
+
 class CreateCommentViewModel(
     private val client: HttpHandler = OkHttp(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
-): ViewModel() {
+) : ViewModel() {
     var commentContent by mutableStateOf<String>("")
         private set
 
@@ -42,12 +45,12 @@ class CreateCommentViewModel(
     var isLoading by mutableStateOf(false)
         private set
 
-    fun createComment(postContent: String, token: String, postId: String) {
+    fun createComment(commentContent: String, token: String, postId: String, onSuccess: (Comment) -> Unit) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
             try {
-                val body = json.encodeToString(CreatePost(postContent))
+                val body = json.encodeToString(CreateComment(commentContent))
                 val response = withContext(ioDispatcher) {
                     client(
                         Request(Method.POST, "https://acebook-staging.orbitix.dev/api/posts/${postId}/comments")
@@ -60,12 +63,15 @@ class CreateCommentViewModel(
                     errorMessage = "Create comment failed. Status: ${response.status}"
                     return@launch
                 }
+                val newComment = json.decodeFromString<CreateCommentResponse>(response.bodyString()).comment
+                updateCommentContent("")
+                onSuccess(newComment)
             } catch (e: Exception) {
                 Log.e("CreateCommentViewModel", "failed to create comment", e)
                 errorMessage = "Create comment failed. Check Logcat for details."
             } finally {
                 isLoading = false
-                updateCommentContent("")
+
             }
         }
     }
