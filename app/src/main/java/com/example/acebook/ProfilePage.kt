@@ -3,14 +3,21 @@ package com.example.acebook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -28,22 +35,53 @@ fun ProfilePage(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
             Button(
                 onClick = goFeedPage,
-                modifier = Modifier.align(Alignment.Start)
+                modifier = Modifier
+                    .align(Alignment.Start)
+                    .padding(16.dp)
             ) {
                 Text("Back to Feed")
             }
 
-            Text("Username: ${viewModel.username}")
-            viewModel.displayName?.let { Text("Display Name: $it") }
-            viewModel.bio?.let { Text("Bio: $it") }
-            Text("Followers: ${viewModel.followerCount} | Following: ${viewModel.followingCount}")
+            Spacer(Modifier.height(8.dp))
+
+
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 32.dp, end = 32.dp, top = 0.dp, bottom = 16.dp)
+            ) {
+                UserAvatar(
+                    viewModel.avatar,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(50)),
+                )
+                Column {
+                    Text("@${viewModel.username}")
+                    if (!viewModel.displayName.isNullOrBlank()) {
+                        Text(viewModel.displayName!!)
+                    }
+                }
+                if (!viewModel.bio.isNullOrBlank()) {
+                    Text(viewModel.bio!!)
+                }
+                Text("Followers: ${viewModel.followerCount}")
+                Text("Following: ${viewModel.followingCount}")
+
+            }
+
+
+
+
+
 
             viewModel.errorMessage?.let {
                 Text(it)

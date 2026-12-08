@@ -130,7 +130,12 @@ fun PostContainer(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PostAuthorImage(post.author.avatar)
+                UserAvatar(
+                    post.author.avatar,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(50)),
+                )
                 Spacer(Modifier.width(8.dp))
                 Text(text = post.author.username)
 
@@ -148,7 +153,7 @@ fun PostContainer(
             ) {
                 IconButton(
                     onClick = {
-                        onVote( post.id, 1)
+                        onVote(post.id, 1)
                     },
                     colors = IconButtonDefaults.iconButtonColors(
                         contentColor = if (hasUserVoted(
@@ -229,33 +234,3 @@ fun PostImage(imageURL: String?) {
         }
     )
 }
-
-@Composable
-fun PostAuthorImage(imageSource: String) {
-    val model = remember(imageSource) {
-        val trimmed = imageSource.trim()
-        when {
-            trimmed.startsWith("http://", ignoreCase = true) ||
-                    trimmed.startsWith("https://", ignoreCase = true) ||
-                    trimmed.startsWith("data:image", ignoreCase = true) -> trimmed
-
-            else -> "data:image/png;base64,$trimmed"
-        }
-    }
-    AsyncImage(
-        model = model,
-        contentDescription = "author profile image",
-        modifier = Modifier
-            .size(32.dp)
-            .clip(RoundedCornerShape(50)),
-        onError = {
-            android.util.Log.e(
-                "PostAuthorImage",
-                "Failed to load $imageSource",
-                it.result.throwable
-            )
-        }
-    )
-}
-
-

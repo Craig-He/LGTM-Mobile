@@ -7,9 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fitOutside
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -18,13 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.remote.creation.dsl.length
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -40,35 +42,70 @@ fun CommentSheet(
 ) {
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
+    
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        modifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    ) {
 
-    if (comments.isNotEmpty())
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            sheetState = sheetState,
-            modifier = Modifier.fillMaxHeight()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text("Comments", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    scope.launch { sheetState.hide() }.invokeOnCompletion {
+                        if (!sheetState.isVisible) onDismiss()
+                    }
+                },
+            ) {
+                Text("Close")
+            }
+        }
 
-            LazyColumn {
+        Spacer(Modifier.height(8.dp))
+        CreateCommentArea(postId, tokenViewModel, onCommentAdded)
+        Spacer(Modifier.height(8.dp))
+        
+        if (comments.isNotEmpty()) {
+            LazyColumn(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 items(comments) { comment ->
-                    Text(text = comment.content, modifier = Modifier.padding(vertical = 8.dp))
-                    Text(text = comment.author.username, modifier = Modifier.padding(vertical = 8.dp))
+                    Comment(comment)
                 }
             }
-            CreateCommentArea(postId, tokenViewModel, onCommentAdded)
         } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            sheetState = sheetState,
-            modifier = Modifier.fillMaxHeight()
-        ) {
-            Text("Comments", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
             Column(Modifier.fillMaxHeight().width(500.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top) {
                 Text("There are no comments on this post")
-                CreateCommentArea(postId, tokenViewModel, onCommentAdded)
             }
         }
-        }
     }
+}
+
+@Composable
+fun Comment(comment: Comment) {
+    Row(verticalAlignment = Alignment.CenterVertically)
+    {
+        UserAvatar(
+            comment.author.avatar,
+            modifier = Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(50)),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text = comment.author.username, color = MaterialTheme.colorScheme.secondary)
+        Spacer(Modifier.width(8.dp))
+        Text(text = comment.content)
+
+    }
+}
