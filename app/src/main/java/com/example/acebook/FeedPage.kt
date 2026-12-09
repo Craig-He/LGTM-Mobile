@@ -269,9 +269,7 @@ fun Poll(
                 hasVoted = hasVoted,
                 hasExpired = hasExpired,
                 onVotePoll = { optionId ->
-                    if (optionId != null) {
-                        onVotePoll(postId, optionId)
-                    }
+                    onVotePoll(postId, optionId)
                 }
             )
         }
@@ -283,7 +281,7 @@ fun OptionButton(
     option: PollOption,
     hasVoted: Boolean,
     hasExpired: Boolean,
-    onVotePoll: (String?) -> Unit
+    onVotePoll: (String) -> Unit
 ) {
     Button(
         onClick = {

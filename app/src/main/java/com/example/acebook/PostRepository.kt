@@ -29,7 +29,7 @@ data class Post(
 
 @Serializable
 data class PollOption (
-    @SerialName("_id") val id: String? = null,
+    @SerialName("_id") val id: String,
     val text: String,
     val voteCount: Int = 0
 )
