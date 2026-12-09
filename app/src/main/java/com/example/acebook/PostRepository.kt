@@ -94,7 +94,6 @@ class PostRepository(
         return json.decodeFromString<PostVoteResponse>(response.bodyString())
     }
 
-    suspend fun  voteOnPoll(postId: String,)
 }
 
 /** returns a copy of posts with the vote result applied to the matching post. */
