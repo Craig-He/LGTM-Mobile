@@ -7,6 +7,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,6 +21,7 @@ fun CreatePostPage(
     onPostCreated: () -> Unit = {}
 ) {
     val viewModel: CreatePostViewModel = viewModel()
+    var showPoll by remember { mutableStateOf(false ) }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -37,6 +42,31 @@ fun CreatePostPage(
             )
         }) {
             Text("Create Post")
+        }
+        Button(onClick = {
+            if (showPoll) {
+                viewModel.optionsContent.forEachIndexed { index, _ ->
+                    viewModel.updatePollOptions("", index)
+                }
+            }
+            showPoll = !showPoll
+        }) {
+            Text(text = if (!showPoll) "Add a Poll" else "Remove poll")
+
+        }
+
+        if (showPoll) {
+            Column {
+                viewModel.optionsContent.forEachIndexed { index, text ->
+                    TextField(
+                        value = text,
+                        onValueChange = { newContent ->
+                            viewModel.updatePollOptions(newContent, index)
+                        },
+                        label = { Text("Option ${index + 1}") }
+                    )
+                }
+            }
         }
 
         viewModel.errorMessage?.let {
