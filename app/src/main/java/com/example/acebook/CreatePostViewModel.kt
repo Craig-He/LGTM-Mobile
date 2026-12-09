@@ -1,6 +1,8 @@
 package com.example.acebook
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -15,9 +17,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.http4k.core.Method
 import org.http4k.core.Request
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 
 @Serializable
@@ -25,6 +30,15 @@ data class CreatePost(val content: String, val poll: String? = null)
 
 @Serializable
 data class PollInput(val options: List<String>, val expires: String)
+
+
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun LocalDateTime.toClockInstantString(zoneId: ZoneId = ZoneId.systemDefault()): String {
+    return Instant
+        .fromEpochMilliseconds(atZone(zoneId).toInstant().toEpochMilli())
+        .toString()
+}
 
 
 
@@ -86,11 +100,22 @@ class CreatePostViewModel(
 
     fun updateContent(newContent: String) {
         postContent = newContent
+        println(pollExpireTime)
     }
     fun updatePollOptions(newContent: String, index: Int) {
         val list = optionsContent.toMutableList()
         list[index] = newContent
         optionsContent = list
     }
+
+    @OptIn(ExperimentalTime::class)
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun updateExpireDate(newDateTime: LocalDateTime, zoneId: ZoneId = ZoneId.systemDefault()) {
+        pollExpireTime = Instant
+            .fromEpochMilliseconds(newDateTime.atZone(zoneId).toInstant().toEpochMilli())
+            .toString()
+    }
+
+
 
 }
