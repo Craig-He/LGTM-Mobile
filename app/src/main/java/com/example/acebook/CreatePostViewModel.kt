@@ -33,13 +33,6 @@ data class PollInput(val options: List<String>, val expires: String)
 
 
 
-@RequiresApi(Build.VERSION_CODES.O)
-fun LocalDateTime.toClockInstantString(zoneId: ZoneId = ZoneId.systemDefault()): String {
-    return Instant
-        .fromEpochMilliseconds(atZone(zoneId).toInstant().toEpochMilli())
-        .toString()
-}
-
 
 
 class CreatePostViewModel(
@@ -108,13 +101,6 @@ class CreatePostViewModel(
         optionsContent = list
     }
 
-    @OptIn(ExperimentalTime::class)
-    @RequiresApi(Build.VERSION_CODES.O)
-    fun updateExpireDate(newDateTime: LocalDateTime, zoneId: ZoneId = ZoneId.systemDefault()) {
-        pollExpireTime = Instant
-            .fromEpochMilliseconds(newDateTime.atZone(zoneId).toInstant().toEpochMilli())
-            .toString()
-    }
 
 
 
