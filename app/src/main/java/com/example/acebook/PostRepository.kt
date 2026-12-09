@@ -94,18 +94,16 @@ class PostRepository(
         return json.decodeFromString<PostVoteResponse>(response.bodyString())
     }
 
-    suspend fun  voteOnPoll(postId: String,)
+    /** returns a copy of posts with the vote result applied to the matching post. */
+    fun List<Post>.withVote(postId: String, userId: String, result: PostVoteResponse): List<Post> =
+        map { post ->
+            if (post.id != postId) return@map post
+            val up = post.upvotes - userId
+            val down = post.downvotes - userId
+            post.copy(
+                score = result.score,
+                upvotes = if (result.userVote == 1) up + userId else up,
+                downvotes = if (result.userVote == -1) down + userId else down,
+            )
+        }
 }
-
-/** returns a copy of posts with the vote result applied to the matching post. */
-fun List<Post>.withVote(postId: String, userId: String, result: PostVoteResponse): List<Post> =
-    map { post ->
-        if (post.id != postId) return@map post
-        val up = post.upvotes - userId
-        val down = post.downvotes - userId
-        post.copy(
-            score = result.score,
-            upvotes = if (result.userVote == 1) up + userId else up,
-            downvotes = if (result.userVote == -1) down + userId else down,
-        )
-    }
