@@ -42,6 +42,9 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import kotlin.time.Instant
+import kotlin.time.Clock
+
 
 @Composable
 fun FeedPage(
@@ -72,8 +75,10 @@ fun FeedPage(
             PostList(
                 posts = viewModel.posts,
                 tokenViewModel,
-                modifier = Modifier.weight(1f)
-            ) { id, v -> viewModel.voteOnPost(id, v, tokenViewModel.token, tokenViewModel.userId) }
+                modifier = Modifier.weight(1f),
+                onVote = { id, v -> viewModel.voteOnPost(id, v, tokenViewModel.token, tokenViewModel.userId) },
+                onVotePoll = { postId, optionId -> viewModel.voteOnPoll(postId, optionId, tokenViewModel.token) }
+            )
 
         }
 
@@ -96,10 +101,11 @@ fun PostList(
     tokenViewModel: TokenViewModel,
     modifier: Modifier = Modifier,
     onVote: (postId: String, vote: Int) -> Unit,
+    onVotePoll: (postId: String, optionId: String) -> Unit,
 ) {
     LazyColumn(modifier = modifier) {
         items(posts) { post ->
-            PostContainer(post, tokenViewModel, onVote)
+            PostContainer(post, tokenViewModel, onVote, onVotePoll)
         }
     }
 }
@@ -113,6 +119,7 @@ fun PostContainer(
     post: Post,
     tokenViewModel: TokenViewModel,
     onVote: (postId: String, vote: Int) -> Unit,
+    onVotePoll: (postId: String, optionId: String) -> Unit,
 ) {
     Surface(
         modifier = Modifier
@@ -135,7 +142,8 @@ fun PostContainer(
 
             Text(text = post.content)
             post.imageUrl?.let { PostImage(it) }
-
+            Spacer(Modifier.height(8.dp))
+            post.poll?.let { Poll(post.id, it, onVotePoll) }
             Spacer(Modifier.height(8.dp))
 
             Row(
@@ -246,5 +254,43 @@ fun PostAuthorImage(imageSource: String) {
         }
     )
 }
+@Composable
+fun Poll(
+    postId: String,
+    poll: Poll,
+    onVotePoll: (postId: String, optionId: String) -> Unit
+) {
+    val hasVoted = !poll.userVote.isNullOrEmpty()
+    val hasExpired = Instant.parse(poll.expires) < Clock.System.now()
+    Column() {
+        poll.options.forEach { option ->
+            OptionButton(
+                option = option,
+                hasVoted = hasVoted,
+                hasExpired = hasExpired,
+                onVotePoll = { optionId ->
+                    if (optionId != null) {
+                        onVotePoll(postId, optionId)
+                    }
+                }
+            )
+        }
+    }
+}
 
-
+@Composable
+fun OptionButton(
+    option: PollOption,
+    hasVoted: Boolean,
+    hasExpired: Boolean,
+    onVotePoll: (String?) -> Unit
+) {
+    Button(
+        onClick = {
+            onVotePoll(option.id)
+        },
+        enabled = !hasVoted && !hasExpired,
+    ) {
+        Text(text = "${option.text} (${option.voteCount} votes)")
+    }
+}

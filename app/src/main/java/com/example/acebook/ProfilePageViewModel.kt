@@ -22,7 +22,7 @@ import org.http4k.core.Request
 
 @Serializable
 data class User(
-    @SerialName("_id") val id: String? = null,
+    val id: String? = null,
     val username: String = "",
     val avatar: String = "",
     val createdAt: String = "",
@@ -103,6 +103,17 @@ class ProfilePageViewModel (
             } catch (e: Exception) {
                 Log.e("ProfilePageModel", "Post voting failed", e)
                 errorMessage = "Post voting failed. Check Logcat for details."
+            }
+        }
+    }
+
+    fun voteOnPoll(postId: String, optionId: String, token: String) {
+        viewModelScope.launch {
+            try {
+                val result = postRepository.voteOnPoll(postId, optionId, token)
+                posts = posts.withPoll(postId, optionId, result)
+            } catch (e: Exception) {
+                Log.e("ProfilePageViewModel", "Poll vote failed", e)
             }
         }
     }

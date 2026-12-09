@@ -63,4 +63,15 @@ class FeedPageViewModel(
             }
         }
     }
+    fun voteOnPoll(postId: String, optionId: String, token: String) {
+        viewModelScope.launch {
+            try {
+                val result = postRepository.voteOnPoll(postId, optionId, token)
+                posts = posts.withPoll(postId, optionId, result)
+            } catch (e: Exception) {
+                Log.e("ViewModel", "Poll vote failed", e)
+                errorMessage = "Poll voting failed. Check Logcat for details."
+            }
+        }
+    }
 }
