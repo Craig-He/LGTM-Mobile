@@ -1,8 +1,5 @@
 package com.example.acebook
-
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -14,11 +11,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 import org.http4k.core.Method
 import org.http4k.core.Request
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.ExperimentalTime
@@ -47,7 +47,7 @@ class CreatePostViewModel(
     var optionsContent by mutableStateOf(listOf("", "", "", ""))
         private set
 
-    var pollExpireTime by mutableStateOf((Clock.System.now() + 24.hours).toString())
+    var pollExpireDateTime by mutableStateOf((Clock.System.now() + 24.hours).toString())
         private set
 
     var errorMessage by mutableStateOf<String?>(null)
@@ -56,6 +56,8 @@ class CreatePostViewModel(
     var isLoading by mutableStateOf(false)
         private set
 
+
+
     fun createPost(postContent: String, token: String, onSuccess: () -> Unit) {
         viewModelScope.launch {
             isLoading = true
@@ -63,7 +65,7 @@ class CreatePostViewModel(
             try {
                 val validOptions = optionsContent.filter { it.isNotBlank() }
                 val pollBody = if (validOptions.isNotEmpty()) {
-                    json.encodeToString(PollInput(validOptions, pollExpireTime))
+                    json.encodeToString(PollInput(validOptions, pollExpireDateTime))
                 } else {
                     null
                 }
@@ -93,12 +95,23 @@ class CreatePostViewModel(
 
     fun updateContent(newContent: String) {
         postContent = newContent
-        println(pollExpireTime)
+
     }
     fun updatePollOptions(newContent: String, index: Int) {
         val list = optionsContent.toMutableList()
         list[index] = newContent
         optionsContent = list
+    }
+
+    fun updateExpireDateTime(newDate: LocalDate, newTime: LocalTime) {
+        errorMessage = null
+        val checkPollExpireDateTime = LocalDateTime(date = newDate, time = newTime)
+        if (Clock.System.now() < checkPollExpireDateTime.toInstant(TimeZone.currentSystemDefault())) {
+            pollExpireDateTime = checkPollExpireDateTime.toString()
+        }
+        else {
+            errorMessage= "Expire Time must be in the future"
+        }
     }
 
 
