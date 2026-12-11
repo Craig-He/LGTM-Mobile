@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,23 +43,38 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
             modifier = Modifier.size(250.dp)
         )
         TextField(
-            label = { Text("Email") },
+            label = { Text("Email", ) },
             value = viewModel.email,
-            onValueChange = { viewModel.changeEmail(it) }
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color(0xFF00FF88),
+                unfocusedIndicatorColor = Color.Gray,
+
+                focusedLabelColor = Color(0xFF00FF88),
+                cursorColor = Color(0xFF00FF88)
+            ),
+            onValueChange = { viewModel.changeEmail(it)
+            }
         )
         SecureTextField(
             state = viewModel.passwordState,
             label = { Text("Password") },
-            textObfuscationMode = TextObfuscationMode.Hidden
+            textObfuscationMode = TextObfuscationMode.Hidden,
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color(0xFF00FF88),
+                unfocusedIndicatorColor = Color.Gray,
+
+                focusedLabelColor = Color(0xFF00FF88),
+                cursorColor = Color(0xFF00FF88)
+            ),
         )
 
         Button(onClick = {
             viewModel.login(
                 email = viewModel.email,
                 passwordState = viewModel.passwordState,
-                onSuccess = ::setToken
+                onSuccess = ::setToken,
             )
-        }) {
+        }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))) {
             Text("Login")
         }
         viewModel.errorMessage?.let {

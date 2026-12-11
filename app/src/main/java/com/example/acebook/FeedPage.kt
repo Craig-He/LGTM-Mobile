@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Create
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,7 +86,7 @@ fun FeedPage(
                     alignment = Alignment.Center
                 )
 
-                Button(onClick = { goProfilePage(tokenViewModel.username) }) {
+                Button(onClick = { goProfilePage(tokenViewModel.username) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))) {
                     Text(tokenViewModel.username.ifEmpty { "Profile" })
                 }
             }
@@ -119,6 +120,7 @@ fun FeedPage(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
+            containerColor = Color(0xFF0A9A57),
             icon = { Icon(painter = rememberVectorPainter(Icons.Rounded.Create), "New Post") },
             text = { Text("New Post") }
         )
@@ -279,7 +281,8 @@ fun PostContainer(
                 Button(
                     onClick = { showComments = true },
                     modifier = Modifier.height(32.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))
                 ) {
                     Text(text = "Comments", style = MaterialTheme.typography.labelSmall)
                 }
