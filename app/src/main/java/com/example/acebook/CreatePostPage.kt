@@ -1,20 +1,29 @@
 package com.example.acebook
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -24,17 +33,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.datetime.FixedOffsetTimeZone
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.LocalDate
-import kotlin.time.Clock
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.TimePickerState
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,11 +52,21 @@ fun CreatePostPage(
     onPostCreated: () -> Unit = {}
 ) {
     val viewModel: CreatePostViewModel = viewModel()
-    var showPoll by remember { mutableStateOf(false ) }
+    var showPoll by remember { mutableStateOf(false) }
     var showClock by remember { mutableStateOf(false) }
     var showDate by remember { mutableStateOf(false) }
-    var dateObject by remember { mutableStateOf<LocalDate>(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date) }
-    var timeObject by remember { mutableStateOf<LocalTime>(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time) }
+    var dateObject by remember {
+        mutableStateOf(
+            (Clock.System.now() + 24.hours)
+                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .date
+        )
+    }
+    var timeObject by remember {
+        mutableStateOf(
+            Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
+        )
+    }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -61,14 +79,16 @@ fun CreatePostPage(
             onValueChange = { viewModel.updateContent(it) }
         )
 
-        Button(onClick = {
-            viewModel.createPost(
-                postContent = viewModel.postContent,
-                token = tokenViewModel.token,
-                onSuccess = { onPostCreated() }
-            )
-        },
-            enabled = viewModel.errorMessage == null) {
+        Button(
+            onClick = {
+                viewModel.createPost(
+                    postContent = viewModel.postContent,
+                    token = tokenViewModel.token,
+                    onSuccess = { onPostCreated() }
+                )
+            },
+            enabled = viewModel.errorMessage == null
+        ) {
             Text("Create Post")
         }
         Button(onClick = {
@@ -84,7 +104,9 @@ fun CreatePostPage(
         }
 
         if (showPoll) {
-            Column {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 viewModel.optionsContent.forEachIndexed { index, text ->
                     TextField(
                         value = text,
@@ -94,24 +116,72 @@ fun CreatePostPage(
                         label = { Text("Option ${index + 1}") }
                     )
                 }
-                Button(onClick = {showClock = !showClock}) { Text("Show Clock")}
-                Button(onClick = {showDate = !showDate}) {Text("Show Date") }
-                if (showClock) {
-                    ExpireTime(
-                        onConfirm = {timePickerState ->
-                            timeObject = LocalTime(hour = timePickerState.hour, minute =  timePickerState.minute)
-                            viewModel.updateExpireDateTime(dateObject, timeObject)
-                            showClock = !showClock
-                        },
-                        onDismiss = { showClock = !showClock })
-                }
-                if (showDate) {
-                    ExpireDate(onDateSelected = {selectedDateMillis->
-                        if(selectedDateMillis != null) {
-                            dateObject = Instant.fromEpochMilliseconds(selectedDateMillis) .toLocalDateTime(TimeZone.UTC).date
-                            viewModel.updateExpireDateTime(dateObject, timeObject)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedCard(
+                        onClick = { showDate = true },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.DateRange, contentDescription = "Select date")
+                            Column {
+                                Text("Date", style = MaterialTheme.typography.labelSmall)
+                                Text(
+                                    text = "${dateObject.day}/${dateObject.month.number}/${dateObject.year}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
                         }
-                    } ,onDismiss = ({showDate = !showDate}))
+                    }
+
+                    OutlinedCard(
+                        onClick = { showClock = true },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.Schedule, contentDescription = "Select time")
+                            Column {
+                                Text("Time", style = MaterialTheme.typography.labelSmall)
+                                Text(
+                                    text = "%02d:%02d".format(timeObject.hour, timeObject.minute),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+
+                    if (showClock) {
+                        ExpireTime(
+                            onConfirm = { timePickerState ->
+                                timeObject = LocalTime(
+                                    hour = timePickerState.hour,
+                                    minute = timePickerState.minute
+                                )
+                                viewModel.updateExpireDateTime(dateObject, timeObject)
+                                showClock = !showClock
+                            },
+                            onDismiss = { showClock = !showClock })
+                    }
+
+                    if (showDate) {
+                        ExpireDate(onDateSelected = { selectedDateMillis ->
+                            if (selectedDateMillis != null) {
+                                dateObject = Instant.fromEpochMilliseconds(selectedDateMillis)
+                                    .toLocalDateTime(TimeZone.UTC).date
+                                viewModel.updateExpireDateTime(dateObject, timeObject)
+                            }
+                        }, onDismiss = ({ showDate = !showDate }))
+                    }
                 }
             }
         }
@@ -128,7 +198,8 @@ fun CreatePostPage(
 fun ExpireTime(
     onConfirm: (timePickerState: TimePickerState) -> Unit,
     onDismiss: () -> Unit,
-    initialTime: LocalTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time,
+    initialTime: LocalTime = Clock.System.now()
+        .toLocalDateTime(TimeZone.currentSystemDefault()).time,
 ) {
     val timePickerState = rememberTimePickerState(
         initialHour = initialTime.hour,
@@ -136,31 +207,38 @@ fun ExpireTime(
         is24Hour = true,
     )
 
-    BasicAlertDialog(onDismiss, Modifier) {
-            Column {
-                TimePicker(
-                    state = timePickerState,
-                )
-                Button(onClick = onDismiss) {
-                    Text("Dismiss picker")
-                }
-                Button(onClick = {onConfirm(timePickerState)}) {
-                    Text("Confirm selection")
-                }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = { onConfirm(timePickerState) }) {
+                Text("Confirm")
             }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Dismiss")
+            }
+        },
+        text = {
+            TimePicker(state = timePickerState)
         }
+    )
 }
 
 @Composable
 fun ExpireDate(
     onDateSelected: (Long?) -> Unit,
     onDismiss: () -> Unit,
-    datePickerState: DatePickerState = rememberDatePickerState(selectableDates = object : SelectableDates {
+    datePickerState: DatePickerState = rememberDatePickerState(selectableDates = object :
+        SelectableDates {
         override fun isSelectableYear(year: Int): Boolean {
             return year >= Clock.System.todayIn(TimeZone.currentSystemDefault()).year
         }
+
         override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-            val todayUtcMillis = Clock.System.todayIn(TimeZone.currentSystemDefault()).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+            val todayUtcMillis =
+                Clock.System.todayIn(TimeZone.currentSystemDefault()).atStartOfDayIn(TimeZone.UTC)
+                    .toEpochMilliseconds()
 
             return utcTimeMillis >= todayUtcMillis
         }
