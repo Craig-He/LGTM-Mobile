@@ -60,7 +60,8 @@ import kotlin.time.Instant
 @Composable
 fun CreatePostPage(
     tokenViewModel: TokenViewModel,
-    onPostCreated: () -> Unit = {}
+    onPostCreated: () -> Unit = {},
+    goFeedPage: () -> Unit = {},
 ) {
     val viewModel: CreatePostViewModel = viewModel()
     var showPoll by remember { mutableStateOf(false) }
@@ -83,15 +84,26 @@ fun CreatePostPage(
             .fillMaxSize()
             .imePadding()
     ) {
-        Image(
-            painter = painterResource(R.drawable.lgtm_dark),
-            contentDescription = null,
+        Row(
             modifier = Modifier
-                .width(120.dp)
+                .fillMaxWidth()
                 .padding(16.dp),
-            alignment = Alignment.CenterStart
-        )
-        Spacer(Modifier.height(32.dp))
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(R.drawable.lgtm_dark),
+                contentDescription = null,
+                modifier = Modifier.width(120.dp),
+                alignment = Alignment.Center
+            )
+
+            Button(
+                onClick = goFeedPage
+            ) {
+                Text("Back to Feed")
+            }
+        }
         Column(
             modifier = Modifier
                 .weight(1f)

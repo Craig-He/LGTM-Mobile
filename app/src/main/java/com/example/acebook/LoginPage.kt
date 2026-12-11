@@ -87,7 +87,7 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
                 disabledIndicatorColor = Color.Transparent,
             )
         )
-
+        Spacer(Modifier.height(8.dp))
         Button(onClick = {
             viewModel.login(
                 email = viewModel.email,

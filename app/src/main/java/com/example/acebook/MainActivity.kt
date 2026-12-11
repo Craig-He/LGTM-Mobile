@@ -91,9 +91,12 @@ fun App() {
                 )
             }
             entry<CreatePostPage> {
-                CreatePostPage(tokenViewModel, onPostCreated = {
-                    backStack.add(FeedPage)
-                })
+                CreatePostPage(
+                    tokenViewModel, onPostCreated = {
+                        backStack.add(FeedPage)
+                    },
+                    goFeedPage = { backStack.removeLastOrNull() }
+                )
             }
             entry<ProfilePage> { key ->
                 ProfilePage(
