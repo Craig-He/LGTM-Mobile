@@ -130,6 +130,13 @@ fun CreatePostPage(
                 viewModel.optionsContent.forEachIndexed { index, text ->
                     TextField(
                         value = text,
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color(0xFF00FF88),
+                            unfocusedIndicatorColor = Color.Gray,
+
+                            focusedLabelColor = Color(0xFF00FF88),
+                            cursorColor = Color(0xFF00FF88)
+                        ),
                         onValueChange = { newContent ->
                             viewModel.updatePollOptions(newContent, index)
                         },
