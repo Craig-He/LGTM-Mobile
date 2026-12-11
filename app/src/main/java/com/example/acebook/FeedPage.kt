@@ -2,6 +2,7 @@ package com.example.acebook
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.motionEventSpy
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -74,7 +77,13 @@ fun FeedPage(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("feed page")
+                Image(
+                    painter = painterResource(R.drawable.lgtm_dark),
+                    contentDescription = null,
+                    modifier = Modifier.size(120.dp),
+                    alignment = Alignment.Center
+                )
+
                 Button(onClick = goProfilePage) {
                     Text(tokenViewModel.username.ifEmpty { "Profile" })
                 }
