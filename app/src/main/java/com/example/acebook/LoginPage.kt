@@ -6,10 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
@@ -20,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -36,7 +42,10 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
     }
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -49,7 +58,12 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
         )
         TextField(
             label = { Text("Email") },
+            singleLine = true,
             value = viewModel.email,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next
+            ),
             onValueChange = {
                 viewModel.changeEmail(it)
             },
@@ -64,6 +78,7 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
         SecureTextField(
             state = viewModel.passwordState,
             label = { Text("Password") },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             textObfuscationMode = TextObfuscationMode.Hidden,
             shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(

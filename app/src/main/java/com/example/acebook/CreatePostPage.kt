@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Schedule
@@ -75,154 +78,167 @@ fun CreatePostPage(
             Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
         )
     }
-    Image(
-        painter = painterResource(R.drawable.lgtm_dark),
-        contentDescription = null,
-        modifier = Modifier
-            .width(120.dp)
-            .padding(16.dp),
-        alignment = Alignment.CenterStart
-    )
     Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
     ) {
-
-        TextField(
-            label = { Text("What's up") },
-            value = viewModel.postContent,
-            onValueChange = { viewModel.updateContent(it) },
-            shape = RoundedCornerShape(12.dp),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-            )
+        Image(
+            painter = painterResource(R.drawable.lgtm_dark),
+            contentDescription = null,
+            modifier = Modifier
+                .width(120.dp)
+                .padding(16.dp),
+            alignment = Alignment.CenterStart
         )
-
-
-        Button(
-            onClick = {
-                if (showPoll) {
-                    viewModel.optionsContent.forEachIndexed { index, _ ->
-                        viewModel.updatePollOptions("", index)
-                    }
-                }
-                showPoll = !showPoll
-            },
-            modifier = Modifier.padding(8.dp)
+        Spacer(Modifier.height(32.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(text = if (!showPoll) "Add a Poll" else "Remove poll")
 
-        }
-
-        if (showPoll) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                viewModel.optionsContent.forEachIndexed { index, text ->
-                    TextField(
-                        value = text,
-                        onValueChange = { newContent ->
-                            viewModel.updatePollOptions(newContent, index)
-                        },
-                        label = { Text("Option ${index + 1}") },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent,
-                        )
-                    )
-                    Spacer(Modifier.height(8.dp))
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedCard(
-                        onClick = { showDate = true },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Rounded.DateRange, contentDescription = "Select date")
-                            Column {
-                                Text("Date", style = MaterialTheme.typography.labelSmall)
-                                Text(
-                                    text = "${dateObject.day}/${dateObject.month.number}/${dateObject.year}",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        }
-                    }
-
-                    OutlinedCard(
-                        onClick = { showClock = true },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Rounded.Schedule, contentDescription = "Select time")
-                            Column {
-                                Text("Time", style = MaterialTheme.typography.labelSmall)
-                                Text(
-                                    text = "%02d:%02d".format(timeObject.hour, timeObject.minute),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        }
-                    }
-
-                    if (showClock) {
-                        ExpireTime(
-                            onConfirm = { timePickerState ->
-                                timeObject = LocalTime(
-                                    hour = timePickerState.hour,
-                                    minute = timePickerState.minute
-                                )
-                                viewModel.updateExpireDateTime(dateObject, timeObject)
-                                showClock = !showClock
-                            },
-                            onDismiss = { showClock = !showClock })
-                    }
-
-                    if (showDate) {
-                        ExpireDate(onDateSelected = { selectedDateMillis ->
-                            if (selectedDateMillis != null) {
-                                dateObject = Instant.fromEpochMilliseconds(selectedDateMillis)
-                                    .toLocalDateTime(TimeZone.UTC).date
-                                viewModel.updateExpireDateTime(dateObject, timeObject)
-                            }
-                        }, onDismiss = ({ showDate = !showDate }))
-                    }
-                }
-            }
-        }
-
-        Button(
-            onClick = {
-                viewModel.createPost(
-                    postContent = viewModel.postContent,
-                    token = tokenViewModel.token,
-                    onSuccess = { onPostCreated() }
+            TextField(
+                label = { Text("What's up") },
+                value = viewModel.postContent,
+                onValueChange = { viewModel.updateContent(it) },
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
                 )
-            },
-            enabled = viewModel.errorMessage == null,
-            modifier = Modifier.padding(8.dp)
-        ) {
-            Text("Create Post")
-        }
+            )
 
-        viewModel.errorMessage?.let {
-            Text(it)
+            Button(
+                onClick = {
+                    if (showPoll) {
+                        viewModel.optionsContent.forEachIndexed { index, _ ->
+                            viewModel.updatePollOptions("", index)
+                        }
+                    }
+                    showPoll = !showPoll
+                },
+                modifier = Modifier.padding(8.dp)
+            ) {
+                Text(text = if (!showPoll) "Add a Poll" else "Remove poll")
+
+            }
+
+            if (showPoll) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    viewModel.optionsContent.forEachIndexed { index, text ->
+                        TextField(
+                            value = text,
+                            onValueChange = { newContent ->
+                                viewModel.updatePollOptions(newContent, index)
+                            },
+                            label = { Text("Option ${index + 1}") },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = TextFieldDefaults.colors(
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                disabledIndicatorColor = Color.Transparent,
+                            )
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    Text("Poll expiry:")
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedCard(
+                            onClick = { showDate = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(Icons.Rounded.DateRange, contentDescription = "Select date")
+                                Column {
+                                    Text("Date", style = MaterialTheme.typography.labelSmall)
+                                    Text(
+                                        text = "${dateObject.day}/${dateObject.month.number}/${dateObject.year}",
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                            }
+                        }
+
+                        OutlinedCard(
+                            onClick = { showClock = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(Icons.Rounded.Schedule, contentDescription = "Select time")
+                                Column {
+                                    Text("Time", style = MaterialTheme.typography.labelSmall)
+                                    Text(
+                                        text = "%02d:%02d".format(
+                                            timeObject.hour,
+                                            timeObject.minute
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                            }
+                        }
+
+                        if (showClock) {
+                            ExpireTime(
+                                onConfirm = { timePickerState ->
+                                    timeObject = LocalTime(
+                                        hour = timePickerState.hour,
+                                        minute = timePickerState.minute
+                                    )
+                                    viewModel.updateExpireDateTime(dateObject, timeObject)
+                                    showClock = !showClock
+                                },
+                                onDismiss = { showClock = !showClock })
+                        }
+
+                        if (showDate) {
+                            ExpireDate(onDateSelected = { selectedDateMillis ->
+                                if (selectedDateMillis != null) {
+                                    dateObject = Instant.fromEpochMilliseconds(selectedDateMillis)
+                                        .toLocalDateTime(TimeZone.UTC).date
+                                    viewModel.updateExpireDateTime(dateObject, timeObject)
+                                }
+                            }, onDismiss = ({ showDate = !showDate }))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            Button(
+                onClick = {
+                    viewModel.createPost(
+                        postContent = viewModel.postContent,
+                        token = tokenViewModel.token,
+                        onSuccess = { onPostCreated() }
+                    )
+                },
+                enabled = viewModel.errorMessage == null
+            ) {
+                Text("Create Post")
+            }
+
+            viewModel.errorMessage?.let {
+                Text(it)
+            }
         }
     }
 }
