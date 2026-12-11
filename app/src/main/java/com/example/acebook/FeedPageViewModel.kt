@@ -7,15 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.http4k.client.OkHttp
-import org.http4k.core.HttpHandler
-import org.http4k.core.Method
-import org.http4k.core.Request
-import kotlin.collections.copy
-import kotlin.plus
 
 
 @Serializable
@@ -23,7 +15,6 @@ data class Comment(
     val content: String,
     val author: Author,
 )
-
 
 
 class FeedPageViewModel(
@@ -65,6 +56,19 @@ class FeedPageViewModel(
             }
         }
     }
+
+    fun voteOnPoll(postId: String, optionId: String, token: String) {
+        viewModelScope.launch {
+            try {
+                val result = postRepository.voteOnPoll(postId, optionId, token)
+                posts = posts.withPoll(postId, optionId, result)
+            } catch (e: Exception) {
+                Log.e("ViewModel", "Poll vote failed", e)
+                errorMessage = "Poll voting failed. Check Logcat for details."
+            }
+        }
+    }
+
     fun addComment(postId: String, comment: Comment) {
         posts = posts.map { post ->
             if (post.id == postId) post.copy(comments = post.comments + comment) else post

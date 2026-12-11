@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.http4k.client.OkHttp
 import org.http4k.core.HttpHandler
@@ -19,10 +18,9 @@ import org.http4k.core.Method
 import org.http4k.core.Request
 
 
-
 @Serializable
 data class User(
-    @SerialName("_id") val id: String? = null,
+    val id: String? = null,
     val username: String = "",
     val avatar: String = "",
     val createdAt: String = "",
@@ -38,11 +36,11 @@ data class ProfilePageResponse(
     val posts: List<Post> = emptyList()
 )
 
-class ProfilePageViewModel (
+class ProfilePageViewModel(
     private val client: HttpHandler = OkHttp(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val postRepository: PostRepository = PostRepository(client, ioDispatcher)
-): ViewModel() {
+) : ViewModel() {
     var errorMessage by mutableStateOf<String?>(null)
         private set
     var isLoading by mutableStateOf(false)
@@ -66,7 +64,10 @@ class ProfilePageViewModel (
             try {
                 val response = withContext(ioDispatcher) {
                     client(
-                        Request(Method.GET, "https://acebook-staging.orbitix.dev/api/users/${username}")
+                        Request(
+                            Method.GET,
+                            "https://acebook-staging.orbitix.dev/api/users/${username}"
+                        )
                             .header("Authorization", "Bearer $token")
                     )
                 }
@@ -75,7 +76,8 @@ class ProfilePageViewModel (
                     return@launch
                 }
                 Log.d("ProfilePageModel", "Profile Page Response: ${response.bodyString()}")
-                val profilePageResponse = json.decodeFromString<ProfilePageResponse>(response.bodyString())
+                val profilePageResponse =
+                    json.decodeFromString<ProfilePageResponse>(response.bodyString())
                 this@ProfilePageViewModel.username = profilePageResponse.user.username
                 avatar = profilePageResponse.user.avatar
                 createdAt = profilePageResponse.user.createdAt
@@ -103,6 +105,17 @@ class ProfilePageViewModel (
             } catch (e: Exception) {
                 Log.e("ProfilePageModel", "Post voting failed", e)
                 errorMessage = "Post voting failed. Check Logcat for details."
+            }
+        }
+    }
+
+    fun voteOnPoll(postId: String, optionId: String, token: String) {
+        viewModelScope.launch {
+            try {
+                val result = postRepository.voteOnPoll(postId, optionId, token)
+                posts = posts.withPoll(postId, optionId, result)
+            } catch (e: Exception) {
+                Log.e("ProfilePageViewModel", "Poll vote failed", e)
             }
         }
     }

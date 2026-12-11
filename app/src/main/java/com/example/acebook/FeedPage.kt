@@ -1,11 +1,16 @@
 package com.example.acebook
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,9 +44,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlin.time.Instant
+
 
 @Composable
 fun FeedPage(
@@ -73,7 +83,21 @@ fun FeedPage(
                 posts = viewModel.posts,
                 tokenViewModel = tokenViewModel,
                 modifier = Modifier.weight(1f),
-                onVote = { id, v -> viewModel.voteOnPost(id, v, tokenViewModel.token, tokenViewModel.userId) },
+                onVote = { id, v ->
+                    viewModel.voteOnPost(
+                        id,
+                        v,
+                        tokenViewModel.token,
+                        tokenViewModel.userId
+                    )
+                },
+                onVotePoll = { postId, optionId ->
+                    viewModel.voteOnPoll(
+                        postId,
+                        optionId,
+                        tokenViewModel.token
+                    )
+                },
                 onCommentAdded = { postId, comment -> viewModel.addComment(postId, comment) }
             )
 
@@ -98,11 +122,12 @@ fun PostList(
     tokenViewModel: TokenViewModel,
     modifier: Modifier = Modifier,
     onVote: (postId: String, vote: Int) -> Unit,
+    onVotePoll: (postId: String, optionId: String) -> Unit,
     onCommentAdded: (postId: String, comment: Comment) -> Unit,
 ) {
     LazyColumn(modifier = modifier) {
         items(posts) { post ->
-            PostContainer(post, tokenViewModel, onVote, onCommentAdded)
+            PostContainer(post, tokenViewModel, onVote, onVotePoll, onCommentAdded)
         }
     }
 }
@@ -117,6 +142,7 @@ fun PostContainer(
     post: Post,
     tokenViewModel: TokenViewModel,
     onVote: (postId: String, vote: Int) -> Unit,
+    onVotePoll: (postId: String, optionId: String) -> Unit,
     onCommentAdded: (postId: String, comment: Comment) -> Unit,
 ) {
     Surface(
@@ -144,9 +170,22 @@ fun PostContainer(
             Spacer(Modifier.height(8.dp))
 
             Text(text = post.content)
-            post.imageUrl?.let { PostImage(it) }
-
             Spacer(Modifier.height(8.dp))
+
+            post.imageUrl?.let {
+                PostImage(it)
+                Spacer(Modifier.height(8.dp))
+            }
+
+            post.poll?.let {
+                Poll(post.id, it, onVotePoll)
+                Spacer(Modifier.height(8.dp))
+            }
+
+            Text(
+                formatRelativeTime(post.createdAt),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -233,4 +272,162 @@ fun PostImage(imageURL: String?) {
             )
         }
     )
+}
+
+@Composable
+fun PostAuthorImage(imageSource: String) {
+    val model = remember(imageSource) {
+        val trimmed = imageSource.trim()
+        when {
+            trimmed.startsWith("http://", ignoreCase = true) ||
+                    trimmed.startsWith("https://", ignoreCase = true) ||
+                    trimmed.startsWith("data:image", ignoreCase = true) -> trimmed
+
+            else -> "data:image/png;base64,$trimmed"
+        }
+    }
+    AsyncImage(
+        model = model,
+        contentDescription = "author profile image",
+        modifier = Modifier
+            .size(32.dp)
+            .clip(RoundedCornerShape(50)),
+        onError = {
+            android.util.Log.e(
+                "PostAuthorImage",
+                "Failed to load $imageSource",
+                it.result.throwable
+            )
+        }
+    )
+}
+
+@Composable
+fun Poll(
+    postId: String,
+    poll: Poll,
+    onVotePoll: (postId: String, optionId: String) -> Unit
+) {
+    val hasVoted = !poll.userVote.isNullOrEmpty()
+    val hasExpired = Instant.parse(poll.expires) < Clock.System.now()
+    val showResults = hasVoted || hasExpired
+    val totalVotes = poll.options.sumOf { it.voteCount }
+
+    Box(
+        modifier = Modifier.background(
+            MaterialTheme.colorScheme.background,
+            shape = RoundedCornerShape(16.dp)
+        )
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(8.dp)
+
+        ) {
+            poll.options.forEach { option ->
+                val percentage = if (totalVotes > 0) {
+                    option.voteCount.toFloat() / totalVotes
+                } else {
+                    0f
+                }
+
+                OptionButton(
+                    option = option,
+                    percentage = percentage,
+                    isSelected = poll.userVote == option.id,
+                    showResults = showResults,
+                    enabled = !hasVoted && !hasExpired,
+                    onVotePoll = { onVotePoll(postId, option.id) }
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "Poll expires ${formatRelativeTime(poll.expires)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "$totalVotes votes",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+        }
+    }
+}
+
+@Composable
+fun OptionButton(
+    option: PollOption,
+    percentage: Float,
+    isSelected: Boolean,
+    showResults: Boolean,
+    enabled: Boolean,
+    onVotePoll: () -> Unit
+) {
+    val animatedFill by animateFloatAsState(
+        targetValue = if (showResults) percentage else 0f,
+        label = "pollFill"
+    )
+
+    val fillColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+
+    val borderColor = if (isSelected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+
+    Surface(
+        onClick = onVotePoll,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, borderColor),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(animatedFill)
+                    .background(fillColor)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = option.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (showResults) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "${(percentage * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
+        }
+    }
 }

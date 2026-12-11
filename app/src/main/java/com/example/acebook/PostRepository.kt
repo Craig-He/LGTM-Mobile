@@ -10,7 +10,6 @@ import org.http4k.client.OkHttp
 import org.http4k.core.HttpHandler
 import org.http4k.core.Method
 import org.http4k.core.Request
-import java.sql.Time
 
 @Serializable
 data class Author(val username: String, val avatar: String)
@@ -25,20 +24,23 @@ data class Post(
     val downvotes: List<String>,
     val score: Int,
     val comments: List<Comment>,
-    val poll: Poll?
+    val poll: Poll? = null,
+    val createdAt: String,
 )
 
 @Serializable
-data class PollOption (
+data class PollOption(
+    @SerialName("_id") val id: String,
     val text: String,
     val voteCount: Int = 0
 )
 
 @Serializable
 data class Poll(
+    val id: String? = null,
     val options: List<PollOption>,
     val expires: String,
-    val userVote: String
+    val userVote: String? = null
 )
 
 @Serializable
@@ -94,6 +96,23 @@ class PostRepository(
         return json.decodeFromString<PostVoteResponse>(response.bodyString())
     }
 
+    suspend fun voteOnPoll(postId: String, optionId: String, token: String): PollVoteResponse {
+        Log.d("Post Repo", optionId)
+        val body = json.encodeToString(PollVoteRequest(optionId))
+        val response = withContext(ioDispatcher) {
+            client(
+                Request(Method.POST, "$baseUrl/posts/$postId/poll/vote")
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer $token")
+                    .body(body)
+            )
+        }
+        check(response.status.successful) {
+            "Poll voting failed: ${response.status} ${response.bodyString()}"
+        }
+        Log.d("PostRepository", "Poll vote response: ${response.bodyString()}")
+        return json.decodeFromString<PollVoteResponse>(response.bodyString())
+    }
 }
 
 /** returns a copy of posts with the vote result applied to the matching post. */
@@ -107,4 +126,12 @@ fun List<Post>.withVote(postId: String, userId: String, result: PostVoteResponse
             upvotes = if (result.userVote == 1) up + userId else up,
             downvotes = if (result.userVote == -1) down + userId else down,
         )
+    }
+
+/** returns a copy of posts with the poll vote result applied to the matching post. */
+fun List<Post>.withPoll(postId: String, optionId: String, result: PollVoteResponse): List<Post> =
+    map { post ->
+        if (post.id != postId) return@map post
+        val updatedPoll = result.post.poll.copy(userVote = optionId)
+        post.copy(poll = updatedPoll)
     }

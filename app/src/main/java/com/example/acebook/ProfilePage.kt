@@ -98,6 +98,13 @@ fun ProfilePage(
                         tokenViewModel.userId
                     )
                 },
+                onVotePoll = { postId, optionId ->
+                    viewModel.voteOnPoll(
+                        postId,
+                        optionId,
+                        tokenViewModel.token
+                    )
+                },
                 onCommentAdded = { id, c -> viewModel.addComment(id, c) }
             )
         }
