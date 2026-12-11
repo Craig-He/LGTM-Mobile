@@ -81,7 +81,7 @@ fun FeedPage(
             }
             PostList(
                 posts = viewModel.posts,
-                tokenViewModel,
+                tokenViewModel = tokenViewModel,
                 modifier = Modifier.weight(1f),
                 onVote = { id, v ->
                     viewModel.voteOnPost(
@@ -97,7 +97,8 @@ fun FeedPage(
                         optionId,
                         tokenViewModel.token
                     )
-                }
+                },
+                onCommentAdded = { postId, comment -> viewModel.addComment(postId, comment) }
             )
 
         }
@@ -122,13 +123,15 @@ fun PostList(
     modifier: Modifier = Modifier,
     onVote: (postId: String, vote: Int) -> Unit,
     onVotePoll: (postId: String, optionId: String) -> Unit,
+    onCommentAdded: (postId: String, comment: Comment) -> Unit,
 ) {
     LazyColumn(modifier = modifier) {
         items(posts) { post ->
-            PostContainer(post, tokenViewModel, onVote, onVotePoll)
+            PostContainer(post, tokenViewModel, onVote, onVotePoll, onCommentAdded)
         }
     }
 }
+
 
 fun hasUserVoted(userId: String, voteList: List<String>): Boolean {
     return voteList.contains(userId)
@@ -140,6 +143,7 @@ fun PostContainer(
     tokenViewModel: TokenViewModel,
     onVote: (postId: String, vote: Int) -> Unit,
     onVotePoll: (postId: String, optionId: String) -> Unit,
+    onCommentAdded: (postId: String, comment: Comment) -> Unit,
 ) {
     Surface(
         modifier = Modifier
@@ -152,7 +156,12 @@ fun PostContainer(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PostAuthorImage(post.author.avatar)
+                UserAvatar(
+                    post.author.avatar,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(50)),
+                )
                 Spacer(Modifier.width(8.dp))
                 Text(text = post.author.username)
 
@@ -225,7 +234,13 @@ fun PostContainer(
                 Spacer(Modifier.width(8.dp))
                 var showComments by remember { mutableStateOf(false) }
                 if (showComments) {
-                    CommentSheet(post.comments, onDismiss = { showComments = false })
+                    CommentSheet(
+                        postId = post.id,
+                        comments = post.comments,
+                        tokenViewModel = tokenViewModel,
+                        onCommentAdded = { comment -> onCommentAdded(post.id, comment) },
+                        onDismiss = { showComments = false }
+                    )
                 }
                 Button(
                     onClick = { showComments = true },

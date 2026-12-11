@@ -14,6 +14,8 @@ import org.http4k.client.OkHttp
 import org.http4k.core.HttpHandler
 import org.http4k.core.Method
 import org.http4k.core.Request
+import kotlin.collections.copy
+import kotlin.plus
 
 
 @Serializable
@@ -72,6 +74,11 @@ class FeedPageViewModel(
                 Log.e("ViewModel", "Poll vote failed", e)
                 errorMessage = "Poll voting failed. Check Logcat for details."
             }
+        }
+    }
+    fun addComment(postId: String, comment: Comment) {
+        posts = posts.map { post ->
+            if (post.id == postId) post.copy(comments = post.comments + comment) else post
         }
     }
 }
