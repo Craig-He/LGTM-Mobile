@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
@@ -25,7 +24,6 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
@@ -37,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -90,13 +87,6 @@ fun CreatePostPage(
         TextField(
             label = { Text("What's up") },
             value = viewModel.postContent,
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color(0xFF00FF88),
-                unfocusedIndicatorColor = Color.Gray,
-
-                focusedLabelColor = Color(0xFF00FF88),
-                cursorColor = Color(0xFF00FF88)
-            ),
             onValueChange = { viewModel.updateContent(it) }
         )
 
@@ -108,8 +98,7 @@ fun CreatePostPage(
                     onSuccess = { onPostCreated() }
                 )
             },
-            enabled = viewModel.errorMessage == null,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))
+            enabled = viewModel.errorMessage == null
         ) {
             Text("Create Post")
         }
@@ -120,7 +109,7 @@ fun CreatePostPage(
                 }
             }
             showPoll = !showPoll
-        }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))) {
+        }) {
             Text(text = if (!showPoll) "Add a Poll" else "Remove poll")
 
         }
@@ -132,13 +121,6 @@ fun CreatePostPage(
                 viewModel.optionsContent.forEachIndexed { index, text ->
                     TextField(
                         value = text,
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color(0xFF00FF88),
-                            unfocusedIndicatorColor = Color.Gray,
-
-                            focusedLabelColor = Color(0xFF00FF88),
-                            cursorColor = Color(0xFF00FF88)
-                        ),
                         onValueChange = { newContent ->
                             viewModel.updatePollOptions(newContent, index)
                         },

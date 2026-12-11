@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.Create
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.example.acebook.ui.theme.DownvoteBlue
+import com.example.acebook.ui.theme.UpvoteOrange
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -85,7 +86,9 @@ fun FeedPage(
                     alignment = Alignment.Center
                 )
 
-                Button(onClick = { goProfilePage(tokenViewModel.username) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))) {
+                Button(
+                    onClick = { goProfilePage(tokenViewModel.username) }
+                ) {
                     Text(tokenViewModel.username.ifEmpty { "Profile" })
                 }
             }
@@ -119,7 +122,6 @@ fun FeedPage(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
-            containerColor = Color(0xFF0A9A57),
             icon = { Icon(painter = rememberVectorPainter(Icons.Rounded.Create), "New Post") },
             text = { Text("New Post") }
         )
@@ -233,7 +235,7 @@ fun PostContainer(
                                 tokenViewModel.userId,
                                 post.upvotes
                             )
-                        ) Color(red = 255, green = 69, blue = 0) else Color.LightGray
+                        ) UpvoteOrange else Color.LightGray
                     ),
                     modifier = Modifier.size(24.dp)
                 ) {
@@ -255,7 +257,7 @@ fun PostContainer(
                                 tokenViewModel.userId,
                                 post.downvotes
                             )
-                        ) Color(red = 113, green = 147, blue = 255) else Color.LightGray
+                        ) DownvoteBlue else Color.LightGray
                     ),
                     modifier = Modifier.size(24.dp)
                 ) {
@@ -280,8 +282,7 @@ fun PostContainer(
                 Button(
                     onClick = { showComments = true },
                     modifier = Modifier.height(32.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF88))
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                 ) {
                     Text(text = "Comments", style = MaterialTheme.typography.labelSmall)
                 }
