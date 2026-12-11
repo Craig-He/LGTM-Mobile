@@ -24,11 +24,12 @@ data class Post(
     val downvotes: List<String>,
     val score: Int,
     val comments: List<Comment>,
-    val poll: Poll? = null
+    val poll: Poll? = null,
+    val createdAt: String,
 )
 
 @Serializable
-data class PollOption (
+data class PollOption(
     @SerialName("_id") val id: String,
     val text: String,
     val voteCount: Int = 0
@@ -126,6 +127,7 @@ fun List<Post>.withVote(postId: String, userId: String, result: PostVoteResponse
             downvotes = if (result.userVote == -1) down + userId else down,
         )
     }
+
 /** returns a copy of posts with the poll vote result applied to the matching post. */
 fun List<Post>.withPoll(postId: String, optionId: String, result: PollVoteResponse): List<Post> =
     map { post ->
