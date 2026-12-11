@@ -35,7 +35,7 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Image(
-            painter= painterResource(R.drawable.ic_launcher_foreground),
+            painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
             modifier = Modifier.size(250.dp)
         )
