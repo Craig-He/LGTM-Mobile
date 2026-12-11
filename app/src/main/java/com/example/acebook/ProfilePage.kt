@@ -45,22 +45,23 @@ fun ProfilePage(
             verticalArrangement = Arrangement.Top
         ) {
 
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Image(
                     painter = painterResource(R.drawable.lgtm_dark),
                     contentDescription = null,
-                    modifier = Modifier.size(120.dp),
+                    modifier = Modifier.width(120.dp),
                     alignment = Alignment.Center
                 )
                 Button(
                     onClick = goFeedPage,
-                    modifier = Modifier
-                        .padding(16.dp)
-                ) {
+
+                    ) {
                     Text("Back to Feed")
                 }
             }

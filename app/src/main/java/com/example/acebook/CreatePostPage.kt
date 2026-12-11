@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Schedule
@@ -73,7 +73,9 @@ fun CreatePostPage(
     Image(
         painter = painterResource(R.drawable.lgtm_dark),
         contentDescription = null,
-        modifier = Modifier.padding(16.dp).size(120.dp),
+        modifier = Modifier
+            .width(120.dp)
+            .padding(16.dp),
         alignment = Alignment.CenterStart
     )
     Column(

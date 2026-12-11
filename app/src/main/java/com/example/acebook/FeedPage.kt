@@ -46,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -81,7 +80,7 @@ fun FeedPage(
                 Image(
                     painter = painterResource(R.drawable.lgtm_dark),
                     contentDescription = null,
-                    modifier = Modifier.size(120.dp),
+                    modifier = Modifier.width(120.dp),
                     alignment = Alignment.Center
                 )
 
@@ -137,7 +136,7 @@ fun PostList(
     onCommentAdded: (postId: String, comment: Comment) -> Unit,
     onAuthorClick: (String) -> Unit = {}
 ) {
-    if (posts.size > 0) {
+    if (posts.isNotEmpty()) {
         LazyColumn(modifier = modifier) {
             items(posts) { post ->
                 PostContainer(

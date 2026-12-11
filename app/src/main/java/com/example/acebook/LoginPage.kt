@@ -4,7 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Button
 import androidx.compose.material3.SecureTextField
@@ -35,9 +36,11 @@ fun LoginPage(tokenViewModel: TokenViewModel, onNextScreen: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
+            painter = painterResource(R.drawable.lgtm_dark),
             contentDescription = null,
-            modifier = Modifier.size(250.dp)
+            modifier = Modifier
+                .width(250.dp)
+                .padding(16.dp)
         )
         TextField(
             label = { Text("Email") },
