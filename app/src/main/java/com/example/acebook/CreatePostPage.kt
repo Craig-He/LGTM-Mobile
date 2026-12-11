@@ -101,26 +101,18 @@ fun CreatePostPage(
             )
         )
 
+
         Button(
             onClick = {
-                viewModel.createPost(
-                    postContent = viewModel.postContent,
-                    token = tokenViewModel.token,
-                    onSuccess = { onPostCreated() }
-                )
-            },
-            enabled = viewModel.errorMessage == null
-        ) {
-            Text("Create Post")
-        }
-        Button(onClick = {
-            if (showPoll) {
-                viewModel.optionsContent.forEachIndexed { index, _ ->
-                    viewModel.updatePollOptions("", index)
+                if (showPoll) {
+                    viewModel.optionsContent.forEachIndexed { index, _ ->
+                        viewModel.updatePollOptions("", index)
+                    }
                 }
-            }
-            showPoll = !showPoll
-        }) {
+                showPoll = !showPoll
+            },
+            modifier = Modifier.padding(8.dp)
+        ) {
             Text(text = if (!showPoll) "Add a Poll" else "Remove poll")
 
         }
@@ -213,6 +205,20 @@ fun CreatePostPage(
                     }
                 }
             }
+        }
+
+        Button(
+            onClick = {
+                viewModel.createPost(
+                    postContent = viewModel.postContent,
+                    token = tokenViewModel.token,
+                    onSuccess = { onPostCreated() }
+                )
+            },
+            enabled = viewModel.errorMessage == null,
+            modifier = Modifier.padding(8.dp)
+        ) {
+            Text("Create Post")
         }
 
         viewModel.errorMessage?.let {
