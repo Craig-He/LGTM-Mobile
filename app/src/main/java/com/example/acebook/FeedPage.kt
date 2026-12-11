@@ -128,11 +128,28 @@ fun PostList(
     onCommentAdded: (postId: String, comment: Comment) -> Unit,
     onAuthorClick: (String) -> Unit = {}
 ) {
-    LazyColumn(modifier = modifier) {
-        items(posts) { post ->
-            PostContainer(post, tokenViewModel, onVote, onVotePoll, onCommentAdded, onAuthorClick)
+    if (posts.size > 0) {
+        LazyColumn(modifier = modifier) {
+            items(posts) { post ->
+                PostContainer(
+                    post,
+                    tokenViewModel,
+                    onVote,
+                    onVotePoll,
+                    onCommentAdded,
+                    onAuthorClick
+                )
+            }
+        }
+    } else {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No posts yet!")
         }
     }
+
 }
 
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -53,33 +54,38 @@ fun ProfilePage(
             Spacer(Modifier.height(8.dp))
 
 
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 32.dp, end = 32.dp, top = 0.dp, bottom = 16.dp)
+                    .padding(start = 32.dp, end = 32.dp, bottom = 16.dp)
             ) {
-                UserAvatar(
-                    viewModel.avatar,
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(50)),
-                )
-                Column {
-                    Text("@${viewModel.username}")
-                    if (!viewModel.displayName.isNullOrBlank()) {
-                        Text(viewModel.displayName!!)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    UserAvatar(
+                        viewModel.avatar,
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(50)),
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (!viewModel.displayName.isNullOrBlank()) {
+                            Text(viewModel.displayName!!)
+                        }
+                        Text("@${viewModel.username}")
                     }
                 }
+
                 if (!viewModel.bio.isNullOrBlank()) {
+                    Spacer(Modifier.height(8.dp))
                     Text(viewModel.bio!!)
                 }
-                Text("Followers: ${viewModel.followerCount}")
-                Text("Following: ${viewModel.followingCount}")
 
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("Followers: ${viewModel.followerCount}")
+                    Text("Following: ${viewModel.followingCount}")
+                }
             }
-
 
             viewModel.errorMessage?.let {
                 Text(it)
