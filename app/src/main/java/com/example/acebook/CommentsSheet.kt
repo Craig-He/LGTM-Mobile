@@ -1,5 +1,6 @@
 package com.example.acebook
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +36,8 @@ fun CommentSheet(
     comments: List<Comment>,
     tokenViewModel: TokenViewModel,
     onCommentAdded: (Comment) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onAuthorClick: (String) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
@@ -78,7 +80,7 @@ fun CommentSheet(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(comments) { comment ->
-                    Comment(comment)
+                    Comment(comment, onAuthorClick = onAuthorClick)
                 }
             }
         } else {
@@ -96,8 +98,10 @@ fun CommentSheet(
 }
 
 @Composable
-fun Comment(comment: Comment) {
-    Row(verticalAlignment = Alignment.CenterVertically)
+fun Comment(comment: Comment, onAuthorClick: (String) -> Unit = {}) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clickable { onAuthorClick(comment.author.username) })
     {
         UserAvatar(
             comment.author.avatar,

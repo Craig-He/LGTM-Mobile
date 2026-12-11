@@ -3,6 +3,7 @@ package com.example.acebook
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +58,7 @@ import kotlin.time.Instant
 fun FeedPage(
     tokenViewModel: TokenViewModel,
     goCreatePost: () -> Unit,
-    goProfilePage: () -> Unit = {}
+    goProfilePage: (String) -> Unit = {},
 ) {
     val viewModel: FeedPageViewModel = viewModel()
 
@@ -75,7 +76,7 @@ fun FeedPage(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("feed page")
-                Button(onClick = goProfilePage) {
+                Button(onClick = { goProfilePage(tokenViewModel.username) }) {
                     Text(tokenViewModel.username.ifEmpty { "Profile" })
                 }
             }
@@ -98,7 +99,8 @@ fun FeedPage(
                         tokenViewModel.token
                     )
                 },
-                onCommentAdded = { postId, comment -> viewModel.addComment(postId, comment) }
+                onCommentAdded = { postId, comment -> viewModel.addComment(postId, comment) },
+                onAuthorClick = goProfilePage
             )
 
         }
@@ -124,10 +126,11 @@ fun PostList(
     onVote: (postId: String, vote: Int) -> Unit,
     onVotePoll: (postId: String, optionId: String) -> Unit,
     onCommentAdded: (postId: String, comment: Comment) -> Unit,
+    onAuthorClick: (String) -> Unit = {}
 ) {
     LazyColumn(modifier = modifier) {
         items(posts) { post ->
-            PostContainer(post, tokenViewModel, onVote, onVotePoll, onCommentAdded)
+            PostContainer(post, tokenViewModel, onVote, onVotePoll, onCommentAdded, onAuthorClick)
         }
     }
 }
@@ -144,6 +147,7 @@ fun PostContainer(
     onVote: (postId: String, vote: Int) -> Unit,
     onVotePoll: (postId: String, optionId: String) -> Unit,
     onCommentAdded: (postId: String, comment: Comment) -> Unit,
+    onAuthorClick: (String) -> Unit = {}
 ) {
     Surface(
         modifier = Modifier
@@ -153,8 +157,10 @@ fun PostContainer(
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
+
             Row(
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clickable { onAuthorClick(post.author.username) }
             ) {
                 UserAvatar(
                     post.author.avatar,
@@ -166,6 +172,7 @@ fun PostContainer(
                 Text(text = post.author.username)
 
             }
+
 
             Spacer(Modifier.height(8.dp))
 
@@ -239,7 +246,8 @@ fun PostContainer(
                         comments = post.comments,
                         tokenViewModel = tokenViewModel,
                         onCommentAdded = { comment -> onCommentAdded(post.id, comment) },
-                        onDismiss = { showComments = false }
+                        onDismiss = { showComments = false },
+                        onAuthorClick = onAuthorClick
                     )
                 }
                 Button(

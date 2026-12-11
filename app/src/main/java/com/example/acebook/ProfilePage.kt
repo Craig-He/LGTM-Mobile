@@ -23,13 +23,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun ProfilePage(
+    username: String,
     tokenViewModel: TokenViewModel,
     goFeedPage: () -> Unit,
+    goProfilePage: (String) -> Unit,
 ) {
-    val viewModel: ProfilePageViewModel = viewModel()
+    val viewModel: ProfilePageViewModel = viewModel(key = "profile-$username")
 
     LaunchedEffect(tokenViewModel.token) {
-        viewModel.getUserInfo(tokenViewModel.token, tokenViewModel.username)
+        viewModel.getUserInfo(tokenViewModel.token, username)
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -79,10 +81,6 @@ fun ProfilePage(
             }
 
 
-
-
-
-
             viewModel.errorMessage?.let {
                 Text(it)
             }
@@ -105,7 +103,8 @@ fun ProfilePage(
                         tokenViewModel.token
                     )
                 },
-                onCommentAdded = { id, c -> viewModel.addComment(id, c) }
+                onCommentAdded = { id, c -> viewModel.addComment(id, c) },
+                onAuthorClick = { if (it != username) goProfilePage(it) }
             )
         }
     }
